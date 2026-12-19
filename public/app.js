@@ -202,7 +202,7 @@ const weaponHUD=` <svg id="gun" viewBox="0 0 240 200">
  <path d="M120 13V22M98 26H103M137 26H142" stroke="#dcff8b"/>
  <path d="M61 149L105 196M154 137L174 183M161 134L181 180" stroke="#65656a" stroke-width="1"/>
  </g></svg>
- <div class="controls"><button id="ads" onpointerdown="this.setPointerCapture(event.pointerId);main.classList.add('zoom')" onlostpointercapture="main.classList.remove('zoom')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/></svg>조준</button><button id="load" onclick="act('reload')">↻ 재장전<i></i></button><button class="primary" id="fire" onpointerdown="act('fire')"><svg viewBox="0 0 24 24"><path d="M6 18V8l3-5 3 5v10ZM15 18V9l2-4 2 4v9ZM5 21h15"/></svg>발사</button></div><div id="ammo"></div>`
+ <div class="controls"><button id="load" onclick="act('reload')">↻ 재장전<i></i></button><button class="primary" id="fire" onpointerdown="act('fire')"><svg viewBox="0 0 24 24"><path d="M6 18V8l3-5 3 5v10ZM15 18V9l2-4 2 4v9ZM5 21h15"/></svg>발사</button></div><div id="ammo"></div>`
 // Warm-up shots never enter the shared round or consume match ammunition.
 let warm
 function setText(selector,value){
@@ -255,7 +255,7 @@ function render(){
  const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
  if(id!==screenId){
  cancelAnimationFrame(animationFrame)
- screenId=id;main.classList.remove('zoom')
+ screenId=id
  if(view==='pause')panel((solo?'연습 일시 정지':'일시 정지 · 20초 내 연결 복구')+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
  if(view==='room'||view==='check'){
    warm ||= {ammo:12,reload:0}
@@ -310,15 +310,11 @@ function render(){
 let animationFrame
 function animate(){
  if(!s?.solo||!$('#dummy'))return
- const factor=main.classList.contains('zoom')?1.45:1
- $('#dummy').style.scale=factor
- $('#dummy').style.transform='translate('+(-50/factor)+'%,'+(-50/factor)+'%)'
  const dx=main.clientWidth*.23*Math.sin((s.now+performance.now()-last-s.start)/660)
- $('#dummy').style.marginLeft=dx*factor+'px';locked=Math.abs(dx)<main.clientHeight*.09;seen=performance.now()
+ $('#dummy').style.marginLeft=dx+'px';locked=Math.abs(dx)<main.clientHeight*.09;seen=performance.now()
  animationFrame=requestAnimationFrame(animate)
 }
 function visibility(){
- main.classList.remove('zoom')
  clearAim()
  if(!s)return
  const missing=!s.solo&&s.phase==='play'&&!v.srcObject
@@ -328,7 +324,6 @@ function visibility(){
 window.onpageshow=visibility
 document.onvisibilitychange=visibility
 window.onresize=()=>{
- main.classList.remove('zoom')
  clearAim()
  scan()
  if(s&&!offline)render()

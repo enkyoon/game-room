@@ -27,17 +27,13 @@ meter{display:block;width:20dvmax;height:18px}meter::-webkit-meter-optimum-value
 #gun{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:37dvmin}
 #ammo{position:absolute;bottom:3dvmin;left:50%;transform:translateX(-50%)}
 #gun{width:47dvmin;left:59%;transition:left .16s, width .16s;pointer-events:none}
-.zoom #gun{left:50%;width:58dvmin}
-.zoom #aim{border-color:#baff41}
-#ads,#fire{width:22dvmin;height:22dvmin;min-width:48px;padding:0;border:2px solid #ffffffca;background:#1113214a;color:white;outline:none;border-radius:50%;font:italic bold 15px Arial;text-shadow:0 1px 3px black;touch-action:none}
-#fire:active,.zoom #ads{background:#ffae4566}
-.controls{bottom:10dvmin}
+#fire{width:22dvmin;height:22dvmin;min-width:48px;padding:0;border:2px solid #ffffffca;background:#1113214a;color:white;outline:none;border-radius:50%;font:italic bold 15px Arial;text-shadow:0 1px 3px black;touch-action:none}
+.controls{bottom:10dvmin;justify-content:flex-end}
 #load{position:absolute;right:26dvmin;bottom:0;font-size:.8em;background:#16172188;border-color:#ffffff88}
 #ammo{left:auto;right:6%;top:24%;bottom:auto;transform:none}
 .hud div,#status,#ammo{background:#10102680;text-shadow:0 1px 3px black;font-size:.85em}
 #status{top:22%;font-size:.72em}
 meter{height:11px;width:16dvmax}
-body:has(.zoom) :is(video,canvas){transform:scale(1.45)}
 #impact{position:absolute;top:58%;left:0;width:100%;pointer-events:none;opacity:0;text-shadow:0 2px 4px black}
 #impact.hit,#aim.target{color:#c1ff51;border-color:#c1ff51}
 #aim.target{box-shadow:0 0 0 2px #152300,0 0 14px #baff4199}
@@ -85,7 +81,7 @@ a.link{display:inline-flex;align-items:center;min-height:48px}
 #ammo{font-size:1em;top:25%}
 #status{font-size:.85em}
 #time.urgent,#ammo.urgent{background:#821e43;color:white}
-#ads,#fire{background:#12132a99;font-style:normal}
+#fire{background:#12132a99;font-style:normal}
 #fire{background:#baff41eb;color:#12132a;text-shadow:none;border-color:#e6ffbb;box-shadow:0 0 0 4px #10102688}
 #fire:active{background:#fff}
 #load{background:#111128cd}
@@ -104,8 +100,8 @@ a.link{display:inline-flex;align-items:center;min-height:48px}
  .home h1{font-size:min(15dvmin,11dvmax)}
  .home img{width:44%}
 }
-#ads svg,#fire svg{display:block;margin:0 auto 2px;width:clamp(17px,6dvmin,28px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#ads,#fire{font-size:clamp(12px,3.4dvmin,16px)}
+#fire svg{display:block;margin:0 auto 2px;width:clamp(17px,6dvmin,28px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#fire{font-size:clamp(12px,3.4dvmin,16px)}
 #ammo{right:6%;top:auto;bottom:35dvmin;min-width:22dvmin;text-align:center;background:#101026e8;border-radius:9px;font-weight:800}
 #ammo:before{content:"▮▮▮";color:#baff41;letter-spacing:1px;font-size:.75em;margin-right:.55em}
 #ammo.urgent:before{color:#fff}
