@@ -22,6 +22,7 @@ const draw=()=>{
 draw();setInterval(draw,100)
 navigator.mediaDevices.getUserMedia=async()=>a.captureStream(15)
 },i?17:42)
+await p.click("text=같이하기")
 if(!i)await p.click('text=방 만들기')
 else{await p.click('text=방 참여');await p.fill('input',code);await p.click('text=입장')}
 if(!i)code=await p.innerText('h2')

@@ -6,14 +6,22 @@ const exit=button('× 나가기','leave()','exit')
 function panel(html){main.innerHTML='<section class="panel">'+html+'</section>'}
 function home(msg=''){
  main.innerHTML=`<section class="home"><img src="arena.svg"><small>◈　1 V 1　 /　 AR DUEL</small><h1>ROOM<br><b>BATTLE</b></h1>
- ${detector ? button('＋ 방 만들기',"connect('create')",'primary')+button('방 참여 →','join()')+'<br>'+button('◎ 혼자 연습',"connect('solo')",'link') : button('▶ 혼자 연습 시작',"connect('solo')",'primary')+'<br>'}
+ ${button('같이하기','together()','primary')}${button('▶ 혼자 연습 시작',"connect('solo')")}<br>
  ${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
  <a class="link" href="cards.html" target="_blank">표식 카드 인쇄 ↗</a> ${msg}</section>`
 }
 const back=button('돌아가기','home()')
+function together(){
+ const online=detector
+   ? button('＋ 방 만들기',"connect('create')")+button('방 참여 →','join()')
+   : '<p>두 휴대폰으로 방을 만들거나 참여하려면<br>게임 서버에 접속해야 합니다.</p>'
+ panel(`<h2>같이하기</h2><small>한 기기 · 2인</small>
+ <p>번갈아 표적을 5번 맞히세요.<br>명중 횟수가 같으면 적은 발사 수, 짧은 시간순으로 이깁니다.</p>
+ ${button('1P 시작','startTurn(1)','primary')}${back}<hr><small>두 기기 · 실시간 대결</small><br>${online}`)
+}
 function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
 function help(){
- if(!detector)return panel('<h2>혼자 연습</h2><p>움직이는 원이 중앙 조준점과 겹치면 FIRE를 누르세요.<br>AIM을 누르고 있으면 확대됩니다.<br>탄창은 12발이며 5회 명중하면 승리합니다.<br>2인 대결은 별도 게임 서버에서 이용할 수 있습니다.</p>'+back)
+ if(!detector)return panel('<h2>혼자 연습</h2><p>움직이는 원이 중앙 조준점과 겹치면 FIRE를 누르세요.<br>AIM을 누르고 있으면 확대됩니다.<br>탄창은 12발이며 5회 명중하면 승리합니다.<br>같이하기에서 한 기기를 번갈아 쓰며 기록을 겨룰 수 있습니다.</p>'+back)
  panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>AIM을 누르고 있으면 화면이 확대됩니다. FIRE로 발사하세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
 function settings(){panel('<h2>설정</h2>'+['효과음','진동'].map((x,i)=>button(x+(localStorage[i]==='off'?' 꺼짐':' 켜짐'),`localStorage[${i}]=localStorage[${i}]==='off'?'on':'off';settings()`)).join('')+back)}
 function feedback(freq){
@@ -22,7 +30,7 @@ function feedback(freq){
  const o=audio.createOscillator(),g=audio.createGain()
  o.frequency.value=freq;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.09)
 }
-function send(type,data={}){if(!detector)return practice(type,data);if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
+function send(type,data={}){if(!detector||s?.turn)return practice(type,data);if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
 function stop(){v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ctx.clearRect(0,0,c.width,c.height);seen=0;locked=false}
 function leave(msg=''){
  send('leave');socket?.close();retry=false;socket=null;s=null;stop();screenId=err='';offline=false;home(msg)
@@ -55,7 +63,7 @@ function connect(type,code){
  s=n;last=performance.now();render()
  if(previous?.round===n.round && n.phase==='play'){
    const before=previous.p[n.i],after=n.p[n.i]
-   if(after.hits>before.hits) showImpact('명중  −20',true)
+   if(after.hits>before.hits) showImpact('명중!',true)
    else if(after.shots>before.shots) showImpact('빗나감',false)
  }
  }
@@ -118,6 +126,7 @@ function render(){
  if(view==='room')panel(`<small>ROOM CODE</small><h2>${s.code}</h2>내 카드 ${i?'B · 42':'A · 17'}　/　${them?them.ready?'상대 준비 완료':'상대 입장':'상대 입장 대기'}<p>${err||'상대 표식을 확인합니다. 영상은 기기에만 남습니다.'}</p>${button('카메라 점검','camera()','primary')}${exit}`)
  if(view==='check')main.innerHTML=exit+'<div id="aim">+</div><div class="check"><span></span> <button class="primary" disabled onclick="send(\'ready\')">준비 완료</button></div>'
  if(view==='end'){
+ if(s.turn)return finishTurn()
  stop();feedback(720)
  panel(`<small>${solo?'PRACTICE':'ROUND '+s.round}</small><h2>${me.hp===them.hp?'무승부':me.hp>them.hp?'승리':'패배'}</h2>내 체력 ${me.hp}　상대 ${them.hp}<p>발사 ${me.shots}　명중 ${me.hits}　명중률 ${Math.round(100*me.hits/(me.shots||1))}%</p>${button('재대결',solo?"send('ready')":'camera()','primary')}${button('메인으로','leave()')}`)
  }
@@ -151,7 +160,7 @@ function render(){
  if(view!=='play')return
  const seconds=Math.ceil((start+180000-now)/1000)
  $('#time').textContent=[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
- ;[me,them].forEach((x,j)=>{const bar=document.querySelectorAll('meter')[j];bar.value=x.hp;bar.parentNode.firstChild.nodeValue=(j?'상대 ':'나 ')+x.hp})
+ ;[me,them].forEach((x,j)=>{const bar=document.querySelectorAll('meter')[j];bar.value=x.hp;bar.parentNode.firstChild.nodeValue=(j?(solo?'표적 ':'상대 '):s.turn?s.turn+'P ':'나 ')+x.hp+' HP'})
  $('#ammo').textContent=me.reload?'장전 중':(me.ammo<=3?'LOW AMMO · ':'')+me.ammo+' / ∞'
  const loading=me.reload>now
  $('#load i').style.width=loading?100*(1-(me.reload-now)/1500)+'%':'0'

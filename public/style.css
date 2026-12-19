@@ -55,3 +55,7 @@ button:disabled{opacity:.6;cursor:default}
  .home img{position:static;width:min(65vw,31vh);display:block;transform:none;margin:0 auto 2vh}
  h1{font-size:min(17vw,11vh)}
 }
+.panel hr{border:0;border-top:1px solid #484462;margin:12px 0}
+.panel small+br+button{margin-top:10px}
+@media(max-height:450px){.panel:has(hr){font-size:14px;padding:8px 16px}.panel:has(hr) p{margin:5px}.panel:has(hr) h2{margin:0}}
+@media(orientation:portrait){body:has(.panel hr) #rotate{display:none}}
