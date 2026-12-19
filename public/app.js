@@ -107,8 +107,9 @@ async function camera(){
 }
 function scan(){
  if(!v.srcObject||v.readyState<2||!s||!v.videoWidth)return
- if(document.hidden||innerWidth<innerHeight||s.pause||offline)return
- const w=480,h=Math.round(w*innerHeight/innerWidth)
+ if(document.hidden||s.pause||offline)return
+ const scaleDown=480/Math.max(innerWidth,innerHeight)
+ const w=Math.round(innerWidth*scaleDown),h=Math.round(innerHeight*scaleDown)
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  ctx.clearRect(0,0,w,h)
  const scale=Math.max(w/v.videoWidth,h/v.videoHeight),a=v.videoWidth*scale,b=v.videoHeight*scale
@@ -122,12 +123,12 @@ function scan(){
 }
 setInterval(scan,90)
 function act(type){
- if(!s||offline||document.hidden||innerWidth<innerHeight||performance.now()-last>1200||s.pause||s.now<s.start||s.phase!=='play')return
+ if(!s||offline||document.hidden||performance.now()-last>1200||s.pause||s.now<s.start||s.phase!=='play')return
  const me=s.p[s.i]
  if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
  send(type,{seq:++seq,hit:locked&&performance.now()-seen<200})
  feedback(type==='fire'?170:500)
- if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3vh'},{}],160)
+ if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3dvmin'},{}],160)
 }
 function render(){
  const {i,p,solo,phase,now,start}=s,me=p[i],them=p[1-i]
@@ -169,7 +170,7 @@ function render(){
  const fresh=seen&&performance.now()-seen<200
  if(view==='check'){
  $('.check span').textContent=me.ready?'상대 준비 대기':!them?'상대 입장 대기':fresh?'표식 확인':drill?'B · 42 카드를 비추세요':i?'A · 17 카드를 비추세요':'B · 42 카드를 비추세요'
- $('.check button').disabled=me.ready||!them||!fresh||innerWidth<innerHeight
+ $('.check button').disabled=me.ready||!them||!fresh
  }
  if(view!=='play')return
  const seconds=Math.ceil((start+180000-now)/1000)
@@ -189,8 +190,8 @@ function animate(){
  const factor=main.classList.contains('zoom')?1.45:1
  $('#dummy').style.scale=factor
  $('#dummy').style.transform='translate('+(-50/factor)+'%,'+(-50/factor)+'%)'
- const dx=innerWidth*.23*Math.sin((s.now+performance.now()-last-s.start)/660)
- $('#dummy').style.marginLeft=dx*factor+'px';locked=Math.abs(dx)<innerHeight*.09;seen=performance.now()
+ const dx=main.clientWidth*.23*Math.sin((s.now+performance.now()-last-s.start)/660)
+ $('#dummy').style.marginLeft=dx*factor+'px';locked=Math.abs(dx)<main.clientHeight*.09;seen=performance.now()
  }
  requestAnimationFrame(animate)
 }
@@ -201,9 +202,22 @@ function visibility(){
  if(!s)return
  const missing=!s.solo&&s.phase==='play'&&!v.srcObject
  if(s.phase==='wait'&&!v.srcObject)return
- send(document.hidden||innerWidth<innerHeight||missing?'away':'back')
+ send(document.hidden||missing?'away':'back')
 }
 window.onpageshow=visibility
 document.onvisibilitychange=visibility;window.onresize=visibility
 window.onpagehide=()=>{stop();send('away')}
+// Installed apps can lock immediately. Mobile tabs often require a user gesture.
+async function landscape(fullscreen=false){
+ if(fullscreen && !document.fullscreenElement && document.fullscreenEnabled){
+   try{await document.documentElement.requestFullscreen()}catch{}
+ }
+ try{await screen.orientation?.lock?.('landscape')}catch{
+   // Keep the landscape layout even if the browser denies orientation control.
+ }
+}
+if(navigator.maxTouchPoints || matchMedia('(pointer:coarse)').matches){
+ landscape()
+ document.addEventListener('click',()=>landscape(true),{once:true,capture:true})
+}
 home();animate()
