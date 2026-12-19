@@ -9,7 +9,7 @@ async function state(w,match=()=>true){
  }
 }
 async function open(type,data){
- const w=new WebSocket('ws://localhost:8080')
+ const w=new WebSocket('ws://localhost:'+(process.env.PORT||8080))
  await once(w,'open')
  send(w,type,data)
  return w

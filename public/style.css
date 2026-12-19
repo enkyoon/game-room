@@ -74,3 +74,38 @@ h2.roomCode{font-size:1.1em;margin:0}
  #warmup{font-size:12px;gap:6px}
  .exit,h2.roomCode{font-size:12px;padding:0 8px;line-height:48px}
 }
+
+/* Compact phones and camera overlays */
+.rules{text-align:left;font-size:.9em}
+.rules p{margin:.45em 0}
+input::placeholder{color:#cac8e3}
+input[name=code]{letter-spacing:.12em}
+input:focus-visible,button:focus-visible{outline:3px solid #baff41;outline-offset:2px}
+a.link{display:inline-flex;align-items:center;min-height:48px}
+.quit{position:absolute;left:6%;top:25%;width:48px;height:48px;padding:0;border-radius:50%;background:#0d0d20bd;font-size:20px}
+.hud div,#ammo,#status{background:#101026d9;font-variant-numeric:tabular-nums}
+.hud div:first-child{color:#ceff82}
+.hud div:last-child{color:#ff99bd}
+#time{font-size:1.1em;letter-spacing:.08em;align-self:flex-start}
+#ammo{font-size:1em;top:25%}
+#status{font-size:.85em}
+#time.urgent,#ammo.urgent{background:#821e43;color:white}
+#ads,#fire{background:#12132a99;font-style:normal}
+#fire{background:#baff41eb;color:#12132a;text-shadow:none;border-color:#e6ffbb;box-shadow:0 0 0 4px #10102688}
+#fire:active{background:#fff}
+#load{background:#111128cd}
+#load:disabled{opacity:.82;color:#c0bdd7}
+.result h2{font-size:2.5em;margin:.12em 0}
+.won{color:#baff41}
+.scores{display:flex;justify-content:space-around;gap:1em;border-block:1px solid #484462;margin:1em 0;padding:.8em;color:#c4c2de;font-size:.85em}
+.scores div{min-width:5em}
+.scores strong{display:block;color:white;font-size:1.5em;margin-top:.25em}
+@media(max-height:340px),(max-width:340px){
+ .panel{padding:6px 12px;font-size:13px}
+ .panel p{margin:4px 0;line-height:1.35}
+ .panel h2{margin:.18em 0}
+ .scores{padding:.45em;margin:.5em 0}
+ .home a.link{min-height:34px}
+ .home h1{font-size:min(15dvmin,11dvmax)}
+ .home img{width:44%}
+}

@@ -14,11 +14,11 @@ function home(msg=''){
 }
 const back=button('돌아가기','home()')
 function together(){
- const network=window.useServer?'서버 연결 모드':'같은 Wi-Fi에서 두 기기를 연결하세요. 연결 설정에 PeerJS를 사용합니다.'
+ const network=window.useServer?'서버 연결 모드':'같은 Wi-Fi에서 접속하세요. 연결에는 PeerJS를 사용합니다.'
  panel(`<small>LIVE　/　1 VS 1</small><h2>카메라 대결</h2>
- <p>각자 A와 B 카드를 옷에 붙이고 상대 카드를 조준하세요.<br>방장이 6자리 코드를 알려주면 상대가 입력합니다.</p>
+ <p>방장은 A, 참가자는 B 카드를 옷에 붙이세요.<br>방장이 알려 준 6자리 코드로 참여하세요.</p>
  ${button('＋ 방 만들기',"connect('create')",'primary')}${button('방 참여 →','join()')}
- <p class="note">${network}<br>영상과 음성은 전송하지 않습니다. 방 코드는 상대에게만 알려주세요.</p>
+ <p class="note">${network}<br>영상·음성은 전송되지 않습니다. 코드는 둘만 공유하세요.</p>
  ${back}<a class="link" href="cards.html" target="_blank">표식 카드 인쇄 ↗</a>`)
 }
 function training(){
@@ -27,9 +27,15 @@ function training(){
  ${button('카메라 연습',"connect('drill')",'primary')}${button('움직이는 표적',"connect('solo')")}
  <br>${back}<a class="link" href="cards.html" target="_blank">표식 카드 보기 ↗</a>`)
 }
-function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
+function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" aria-label="방 코드 6자리" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
 function help(){
- panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>조준을 누르고 있으면 화면이 확대됩니다. 발사 버튼을 누르세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
+ panel(`<h2>게임 방법</h2><div class="rules">
+ <p><b>01</b>　밝고 장애물 없는 곳에서 제자리를 지켜요.</p>
+ <p><b>02</b>　A와 B 카드를 하나씩 붙이고 방 코드로 만나요.</p>
+ <p><b>03</b>　상대 카드를 비춰 준비한 뒤 초록 조준점이 뜨면 발사!</p>
+ <p><b>04</b>　대결은 5회 명중 또는 3분 후 남은 체력으로 승부해요.</p>
+ <p><b>05</b>　혼자 연습은 3분 안에 5번 맞히면 성공이에요.</p></div>`+back)
+}
 function settings(){panel('<h2>설정</h2>'+['효과음','진동'].map((x,i)=>button(x+(localStorage[i]==='off'?' 꺼짐':' 켜짐'),`localStorage[${i}]=localStorage[${i}]==='off'?'on':'off';settings()`)).join('')+back)}
 function feedback(freq){
  if(localStorage[1]!=='off')navigator.vibrate?.(25)
@@ -90,22 +96,28 @@ function showImpact(label,hit){
  node.animate([{opacity:1,translate:'0 8px'},{opacity:1,offset:.6},{opacity:0,translate:'0 -16px'}],600)
  if(hit)feedback(850)
 }
-let requesting=false
+let requesting=null
 async function camera(){
- if(requesting)return
- requesting=true
+ if(requesting===socket)return
+ requesting=socket
  const old=socket
  try{
  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:1280,height:720,frameRate:30},audio:false})
  if(old!==socket){stream.getTracks().forEach(t=>t.stop());return}
  v.srcObject=stream;await v.play()
- stream.getVideoTracks()[0].onended=()=>{stop();send('away')}
+ if(old!==socket)return
+ stream.getVideoTracks()[0].onended=()=>{if(v.srcObject===stream){stop();send('away')}}
  err='';send('back')
- }catch{err='HTTPS와 카메라 권한을 확인한 뒤 다시 시도하세요.';stop()}
- finally{requesting=false}
+ }catch(e){
+   if(old!==socket)return
+   err=({NotAllowedError:'주소창의 사이트 설정에서 카메라를 허용하세요.',NotFoundError:'카메라를 찾을 수 없습니다.',NotReadableError:'카메라를 쓰는 다른 앱을 닫고 다시 시도하세요.'})[e.name]||'Chrome에서 카메라 권한을 확인하세요.'
+   stop()
+ } finally{if(requesting===old)requesting=null}
  retry=s?.phase==='end';screenId=''
 }
 function scan(){
+ locked=false
+ seen=0
  if(!v.srcObject||v.readyState<2||!s||!v.videoWidth)return
  if(document.hidden||s.pause||offline)return
  const scaleDown=480/Math.max(innerWidth,innerHeight)
@@ -116,12 +128,17 @@ function scan(){
  ctx.drawImage(v,(w-a)/2,(h-b)/2,a,b)
  const marker=detector.detect(ctx.getImageData(0,0,w,h)).find(m=>m.id===(s.i?17:42))
  ctx.clearRect(0,0,w,h);locked=false
- if(!marker)return
+ if(!marker){seen=0;return}
  ctx.beginPath();for(const pt of marker.corners)ctx.lineTo(pt.x,pt.y)
  ctx.closePath();locked=ctx.isPointInPath(w/2,h/2);seen=performance.now()
  ctx.strokeStyle=locked?'#baff41':'white';ctx.lineWidth=2;ctx.stroke()
 }
-setInterval(scan,90)
+function refreshTarget(){
+ if(!v.srcObject)return
+ scan()
+ if(s&&!offline)render()
+}
+setInterval(refreshTarget,90)
 const weaponHUD=` <svg id="gun" viewBox="0 0 240 200">
  <defs><linearGradient id="metal"><stop stop-color="#12151e"/><stop offset=".4" stop-color="#555963"/><stop offset=".55" stop-color="#292e38"/><stop offset="1" stop-color="#10131c"/></linearGradient>
  <linearGradient id="leather" x2=".8" y2=".6"><stop stop-color="#868486"/><stop offset=".3" stop-color="#393940"/><stop offset="1" stop-color="#14141a"/></linearGradient></defs>
@@ -144,6 +161,7 @@ const weaponHUD=` <svg id="gun" viewBox="0 0 240 200">
 let warm
 function updateAmmo(player,now,blocked=false){
  const loading=player.reload>now
+ $('#ammo').classList.toggle('urgent',!loading&&player.ammo<=3)
  $('#ammo').textContent=loading?'장전 중':(player.ammo<=3?'탄약 부족 · ':'')+player.ammo+' / ∞'
  $('#load i').style.width=loading?100*(1-(player.reload-now)/1500)+'%':'0'
  $('#load').disabled=loading||player.ammo===12||blocked
@@ -155,6 +173,7 @@ function act(type){
  if(!local&&(performance.now()-last>1200||s.now<s.start||s.phase!=='play'))return
  const me=local?warm:s.p[s.i]
  if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
+ if(type==='fire'&&v.srcObject)scan()
  const hit=locked&&performance.now()-seen<200
  if(local){
    if(type==='reload')me.reload=performance.now()+1500
@@ -188,7 +207,7 @@ function render(){
  const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
  if(id!==screenId){
  screenId=id;main.classList.remove('zoom')
- if(view==='pause')panel('일시 정지 · 20초 내 연결 복구'+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
+ if(view==='pause')panel((solo?'연습 일시 정지':'일시 정지 · 20초 내 연결 복구')+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
  if(view==='room'||view==='check'){
    warm ||= {ammo:12,reload:0}
    main.innerHTML=warmupHUD(i,view==='check')
@@ -196,12 +215,19 @@ function render(){
  if(view==='end'){
 
  stop();feedback(720)
- panel(`<small>${solo||drill?'PRACTICE':'ROUND '+s.round}</small><h2>${me.hp===them.hp?'무승부':me.hp>them.hp?'승리':'패배'}</h2>내 체력 ${me.hp}　상대 ${them.hp}<p>발사 ${me.shots}　명중 ${me.hits}　명중률 ${Math.round(100*me.hits/(me.shots||1))}%</p>${button('재대결',solo?"send('ready')":'camera()','primary')}${button('메인으로','leave()')}`)
+  const trainingRound=solo||drill
+ const won=trainingRound?me.hits>=5:me.hp>them.hp
+ const result=won?'승리':trainingRound?'시간 종료':me.hp===them.hp?'무승부':'패배'
+ const summary=trainingRound?`명중 목표　${me.hits} / 5회`:`내 체력 ${me.hp}　·　상대 체력 ${them.hp}`
+ panel(`<div class="result"><small>${trainingRound?'PRACTICE':'ROUND '+s.round}</small>
+ <h2 class="${won?'won':''}">${result}</h2>${summary}
+ <div class="scores"><div>발사<strong>${me.shots}발</strong></div><div>명중<strong>${me.hits}회</strong></div><div>명중률<strong>${Math.round(100*me.hits/(me.shots||1))}%</strong></div></div>
+ ${button('재대결',solo?"send('ready')":'camera()','primary')}${button('메인으로','leave()')}</div>`)
  }
  if(view==='play')main.innerHTML=`
  <div class="hud"><div>나 ${me.hp}<meter max=100 value=100></meter></div><div id="time"></div><div>상대<meter max=100 value=100></meter></div></div>
  ${solo?'<div id="dummy"></div>':''}<div id="aim">+</div><div id="status"></div><div id="impact"></div>
- ${weaponHUD}<button style="position:absolute;left:6%;top:28%" onclick="leave()">×</button>`
+ ${weaponHUD}<button class="quit" aria-label="게임 나가기" onclick="leave()">×</button>`
  }
  const fresh=seen&&performance.now()-seen<200
  if(view==='check'||view==='room'){
@@ -215,7 +241,8 @@ function render(){
    $('#ready').disabled=checking&&(me.ready||!them||!fresh)
  }
  if(view!=='play')return
- const seconds=Math.ceil((start+180000-now)/1000)
+ const seconds=Math.min(180,Math.ceil((start+180000-now)/1000))
+ $('#time').classList.toggle('urgent',seconds<=15)
  $('#time').textContent=[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
  ;[me,them].forEach((x,j)=>{const bar=document.querySelectorAll('meter')[j];bar.value=x.hp;bar.parentNode.firstChild.nodeValue=(j?(solo||drill?'표적 ':'상대 '):'나 ')+x.hp+' HP'})
  const loading=me.reload>now
@@ -240,11 +267,15 @@ function visibility(){
  seen=0
  if(!s)return
  const missing=!s.solo&&s.phase==='play'&&!v.srcObject
- if(s.phase==='wait'&&!v.srcObject)return
+ if(s.phase==='wait'&&!v.srcObject&&!s.p[s.i].away)return
  send(document.hidden||missing?'away':'back')
 }
 window.onpageshow=visibility
-document.onvisibilitychange=visibility;window.onresize=visibility
+document.onvisibilitychange=visibility
+window.onresize=()=>{
+ main.classList.remove('zoom')
+ refreshTarget()
+}
 window.onpagehide=()=>{stop();send('away')}
 // Installed apps can lock immediately. Mobile tabs often require a user gesture.
 async function landscape(fullscreen=false){
