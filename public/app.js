@@ -23,13 +23,13 @@ function together(){
 }
 function training(){
  panel(`<small>TRAINING</small><h2>혼자 연습</h2>
- <p>B · 42 카드를 벽에 붙이거나 다른 화면에 띄우세요.<br>카메라로 카드를 조준해 5번 맞히면 성공입니다.</p>
+ <p>카드 없이도 발사와 재장전을 연습할 수 있어요.<br>점수 연습은 흑백 표적 B를 인쇄하거나 다른 화면에 띄우세요.</p>
  ${button('카메라 연습',"connect('drill')",'primary')}${button('움직이는 표적',"connect('solo')")}
  <br>${back}<a class="link" href="cards.html" target="_blank">표식 카드 보기 ↗</a>`)
 }
 function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
 function help(){
- panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>AIM을 누르고 있으면 화면이 확대됩니다. FIRE로 발사하세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
+ panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>조준을 누르고 있으면 화면이 확대됩니다. 발사 버튼을 누르세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
 function settings(){panel('<h2>설정</h2>'+['효과음','진동'].map((x,i)=>button(x+(localStorage[i]==='off'?' 꺼짐':' 켜짐'),`localStorage[${i}]=localStorage[${i}]==='off'?'on':'off';settings()`)).join('')+back)}
 function feedback(freq){
  if(localStorage[1]!=='off')navigator.vibrate?.(25)
@@ -40,7 +40,7 @@ function feedback(freq){
 function send(type,data={}){if(s?.solo&&!socket)return practice(type,data);if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
 function stop(){v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ctx.clearRect(0,0,c.width,c.height);seen=0;locked=false}
 function leave(msg=''){
- send('leave');socket?.close();drill=false;retry=false;socket=null;s=null;stop();screenId=err='';offline=false;home(msg)
+ warm=null;send('leave');socket?.close();drill=false;retry=false;socket=null;s=null;stop();screenId=err='';offline=false;home(msg)
 }
 function connect(type,code){
  if(window.AudioContext)audio ||= new AudioContext()
@@ -122,33 +122,7 @@ function scan(){
  ctx.strokeStyle=locked?'#baff41':'white';ctx.lineWidth=2;ctx.stroke()
 }
 setInterval(scan,90)
-function act(type){
- if(!s||offline||document.hidden||performance.now()-last>1200||s.pause||s.now<s.start||s.phase!=='play')return
- const me=s.p[s.i]
- if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
- send(type,{seq:++seq,hit:locked&&performance.now()-seen<200})
- feedback(type==='fire'?170:500)
- if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3dvmin'},{}],160)
-}
-function render(){
- const {i,p,solo,phase,now,start}=s,me=p[i],them=p[1-i]
- const view=s.pause?'pause':phase==='play'?'play':phase==='end'&&!me.ready&&!retry?'end':v.srcObject?'check':'room'
- const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
- if(id!==screenId){
- screenId=id;main.classList.remove('zoom')
- if(view==='pause')panel('일시 정지 · 20초 내 연결 복구'+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
- if(view==='room'&&drill)panel('<small>CAMERA TEST</small><h2>B · 42 카드 조준</h2><p>'+(err||'후면 카메라를 허용하고 B 카드를 비추세요.')+'</p>'+button('카메라 점검','camera()','primary')+exit)
- if(view==='room'&&!drill)panel(`<small>ROOM CODE</small><h2>${s.code}</h2>내 카드 ${i?'B · 42':'A · 17'}　/　${them?them.ready?'상대 준비 완료':'상대 입장':'상대 입장 대기'}<p>${err||'상대 표식을 확인합니다. 영상은 기기에만 남습니다.'}</p>${button('카메라 점검','camera()','primary')}${exit}`)
- if(view==='check')main.innerHTML=exit+(drill?'':'<strong class="roomCode">방 '+s.code+'</strong>')+'<div id="aim">+</div><div class="check"><span></span> <button class="primary" disabled onclick="send(\'ready\')">준비 완료</button></div>'
- if(view==='end'){
-
- stop();feedback(720)
- panel(`<small>${solo||drill?'PRACTICE':'ROUND '+s.round}</small><h2>${me.hp===them.hp?'무승부':me.hp>them.hp?'승리':'패배'}</h2>내 체력 ${me.hp}　상대 ${them.hp}<p>발사 ${me.shots}　명중 ${me.hits}　명중률 ${Math.round(100*me.hits/(me.shots||1))}%</p>${button('재대결',solo?"send('ready')":'camera()','primary')}${button('메인으로','leave()')}`)
- }
- if(view==='play')main.innerHTML=`
- <div class="hud"><div>나 ${me.hp}<meter max=100 value=100></meter></div><div id="time"></div><div>상대<meter max=100 value=100></meter></div></div>
- ${solo?'<div id="dummy"></div>':''}<div id="aim">+</div><div id="status"></div><div id="impact"></div>
- <svg id="gun" viewBox="0 0 240 200">
+const weaponHUD=` <svg id="gun" viewBox="0 0 240 200">
  <defs><linearGradient id="metal"><stop stop-color="#12151e"/><stop offset=".4" stop-color="#555963"/><stop offset=".55" stop-color="#292e38"/><stop offset="1" stop-color="#10131c"/></linearGradient>
  <linearGradient id="leather" x2=".8" y2=".6"><stop stop-color="#868486"/><stop offset=".3" stop-color="#393940"/><stop offset="1" stop-color="#14141a"/></linearGradient></defs>
  <g stroke="#13141a" stroke-width="3" fill="url(#leather)">
@@ -165,22 +139,87 @@ function render(){
  <path d="M120 13V22M98 26H103M137 26H142" stroke="#dcff8b"/>
  <path d="M61 149L105 196M154 137L174 183M161 134L181 180" stroke="#65656a" stroke-width="1"/>
  </g></svg>
- <div class="controls"><button id="ads" onpointerdown="this.setPointerCapture(event.pointerId);main.classList.add('zoom')" onlostpointercapture="main.classList.remove('zoom')">AIM</button><button id="load" onclick="act('reload')">↻ 재장전<i></i></button><button class="primary" id="fire" onpointerdown="act('fire')">FIRE</button></div><div id="ammo"></div><button style="position:absolute;left:6%;top:28%" onclick="leave()">×</button>`
+ <div class="controls"><button id="ads" onpointerdown="this.setPointerCapture(event.pointerId);main.classList.add('zoom')" onlostpointercapture="main.classList.remove('zoom')">조준</button><button id="load" onclick="act('reload')">↻ 재장전<i></i></button><button class="primary" id="fire" onpointerdown="act('fire')">발사</button></div><div id="ammo"></div>`
+// Warm-up shots never enter the shared round or consume match ammunition.
+let warm
+function updateAmmo(player,now,blocked=false){
+ const loading=player.reload>now
+ $('#ammo').textContent=loading?'장전 중':(player.ammo<=3?'탄약 부족 · ':'')+player.ammo+' / ∞'
+ $('#load i').style.width=loading?100*(1-(player.reload-now)/1500)+'%':'0'
+ $('#load').disabled=loading||player.ammo===12||blocked
+ $('#fire').disabled=loading||!player.ammo||blocked
+}
+function act(type){
+ if(!s||offline||document.hidden||s.pause)return
+ const local=!!$('#warmup')
+ if(!local&&(performance.now()-last>1200||s.now<s.start||s.phase!=='play'))return
+ const me=local?warm:s.p[s.i]
+ if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
+ const hit=locked&&performance.now()-seen<200
+ if(local){
+   if(type==='reload')me.reload=performance.now()+1500
+   else{
+     me.ammo--
+     showImpact(hit?'명중!':me.ammo?'연습 발사':'재장전하세요',hit)
+   }
+   updateAmmo(me,performance.now())
+ }else send(type,{seq:++seq,hit})
+ feedback(type==='fire'?170:500)
+ if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3dvmin'},{}],160)
+}
+function warmupHUD(i,checking){
+ const target=i?'A':'B'
+ const marker=new AR.Dictionary('ARUCO').generateSVG(i?17:42)
+ return `${exit}
+ <div id="warmup">
+ <button class="sample" aria-label="표적 카드 설명" onclick="$('#guide').hidden=false">${marker}</button>
+ <div><b></b><span></span></div>
+ <button class="primary" id="ready" onclick="${checking?"send('ready')":"camera()"}">${checking?'준비 완료':'카메라 점검'}</button>
+ </div>
+ ${drill?'':'<h2 class="roomCode">'+s.code+'</h2>'}
+ <div id="aim">+</div><div id="impact"></div>${weaponHUD}
+ <section id="guide" hidden>${marker}<div><h2>흑백 표적 ${target}</h2>
+ <p>${drill?'카드를 인쇄하거나 다른 화면에 띄운 뒤<br>카메라에 네 모서리가 다 보이게 비추세요.':'내 옷에 '+(i?'B':'A')+' 카드를 붙이고<br>상대 옷의 '+target+' 카드를 비추세요.'}<br>카드 없이도 연습 발사와 재장전은 가능합니다.</p>
+ <a href="cards.html" target="_blank">카드 보기 · 인쇄</a> ${button('닫기',"$('#guide').hidden=true")}</div></section>`
+}
+function render(){
+ const {i,p,solo,phase,now,start}=s,me=p[i],them=p[1-i]
+ const view=s.pause?'pause':phase==='play'?'play':phase==='end'&&!me.ready&&!retry?'end':v.srcObject?'check':'room'
+ const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
+ if(id!==screenId){
+ screenId=id;main.classList.remove('zoom')
+ if(view==='pause')panel('일시 정지 · 20초 내 연결 복구'+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
+ if(view==='room'||view==='check'){
+   warm ||= {ammo:12,reload:0}
+   main.innerHTML=warmupHUD(i,view==='check')
+ }else if(view!=='pause')warm=null
+ if(view==='end'){
+
+ stop();feedback(720)
+ panel(`<small>${solo||drill?'PRACTICE':'ROUND '+s.round}</small><h2>${me.hp===them.hp?'무승부':me.hp>them.hp?'승리':'패배'}</h2>내 체력 ${me.hp}　상대 ${them.hp}<p>발사 ${me.shots}　명중 ${me.hits}　명중률 ${Math.round(100*me.hits/(me.shots||1))}%</p>${button('재대결',solo?"send('ready')":'camera()','primary')}${button('메인으로','leave()')}`)
+ }
+ if(view==='play')main.innerHTML=`
+ <div class="hud"><div>나 ${me.hp}<meter max=100 value=100></meter></div><div id="time"></div><div>상대<meter max=100 value=100></meter></div></div>
+ ${solo?'<div id="dummy"></div>':''}<div id="aim">+</div><div id="status"></div><div id="impact"></div>
+ ${weaponHUD}<button style="position:absolute;left:6%;top:28%" onclick="leave()">×</button>`
  }
  const fresh=seen&&performance.now()-seen<200
- if(view==='check'){
- $('.check span').textContent=me.ready?'상대 준비 대기':!them?'상대 입장 대기':fresh?'표식 확인':drill?'B · 42 카드를 비추세요':i?'A · 17 카드를 비추세요':'B · 42 카드를 비추세요'
- $('.check button').disabled=me.ready||!them||!fresh
+ if(view==='check'||view==='room'){
+   const checking=view==='check', target=i?'A':'B'
+   const time=performance.now()
+   if(warm.reload&&time>=warm.reload){warm.reload=0;warm.ammo=12}
+   updateAmmo(warm,time)
+   $('#aim').classList.toggle('target',!!(locked&&fresh))
+   $('#warmup b').textContent=drill?'자유 연습 · 기록 제외':me.ready?'상대 준비 대기':!them?'상대 입장 대기 · 내 카드 '+(i?'B':'A'):'대결 준비 · 내 카드 '+(i?'B':'A')
+   $('#warmup span').textContent=err||(!checking?'카드 없이 발사 가능 · 그림을 눌러 설명 보기':fresh?'표적 '+target+' 인식 완료':drill?'점수 연습은 흑백 표적 B를 비추세요':'상대의 흑백 표적 '+target+'를 비추세요')
+   $('#ready').disabled=checking&&(me.ready||!them||!fresh)
  }
  if(view!=='play')return
  const seconds=Math.ceil((start+180000-now)/1000)
  $('#time').textContent=[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
  ;[me,them].forEach((x,j)=>{const bar=document.querySelectorAll('meter')[j];bar.value=x.hp;bar.parentNode.firstChild.nodeValue=(j?(solo||drill?'표적 ':'상대 '):'나 ')+x.hp+' HP'})
- $('#ammo').textContent=me.reload?'장전 중':(me.ammo<=3?'LOW AMMO · ':'')+me.ammo+' / ∞'
  const loading=me.reload>now
- $('#load i').style.width=loading?100*(1-(me.reload-now)/1500)+'%':'0'
- $('#load').disabled=loading||me.ammo===12||now<start
- $('#fire').disabled=loading||!me.ammo||now<start
+ updateAmmo(me,now,now<start)
  $('#aim').classList.toggle('target',!!(locked&&fresh))
  $('#status').classList.toggle('count',now<start)
  $('#status').textContent=now<start?Math.ceil((start-now)/1000):loading?'장전 중 · '+((me.reload-now)/1000).toFixed(1)+'초':!me.ammo?'재장전하세요':locked&&(solo||fresh)?'조준 완료':solo?'원이 중앙에 오면 발사':fresh?'표식 감지':drill?'B 카드 탐색 중':'상대 표식 탐색 중'
