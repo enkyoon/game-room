@@ -59,3 +59,7 @@ button:disabled{opacity:.6;cursor:default}
 .panel small+br+button{margin-top:10px}
 @media(max-height:450px){.panel:has(hr){font-size:14px;padding:8px 16px}.panel:has(hr) p{margin:5px}.panel:has(hr) h2{margin:0}}
 @media(orientation:portrait){body:has(.panel hr) #rotate{display:none}}
+.note{font-size:.8em;color:#d1cfea}
+@media(orientation:portrait){body:has(.panel) #rotate{display:none}}
+@media(max-height:415px){.panel{padding:10px 15px}.panel p{margin:8px 0}.panel h2{font-size:1.55em}}
+.roomCode{position:absolute;right:5vw;top:4vh;background:#101026ce;padding:10px 14px;letter-spacing:.08em;border-radius:10px}
