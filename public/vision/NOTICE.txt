@@ -1,0 +1,6 @@
+MediaPipe Tasks Vision 0.10.22-rc.20250304, Google LLC, Apache License 2.0
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
+Pose Landmarker Lite float16, version 1
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
+The model is loaded locally. person.js is the game's worker integration.
