@@ -5,9 +5,10 @@ const button=(text,action,style='')=>`<button class="${style}" onclick="${action
 const exit=button('× 나가기','leave()','exit')
 function panel(html){main.innerHTML='<section class="panel">'+html+'</section>'}
 function home(msg=''){
+ clay=false
  main.innerHTML=`<section class="home"><img src="arena.svg"><small>◈　1 VS 1　 /　 카메라 대결</small><h1>ROOM<br><b>BATTLE</b></h1>
  ${button('같이하기','together()','primary')}${button('혼자 연습','training()')}<br>
- ${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
+ ${button('◎ 클레이 사격','clayMenu()','clayBtn')} ${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
  </section>`
  if(msg)panel('<h2>연결 안내</h2><p></p>'+back)
  if(msg)main.querySelector('p').textContent=msg
@@ -27,7 +28,7 @@ function training(){
  ${button('카메라 연습',"connect('drill')",'primary')}${button('움직이는 표적',"connect('solo')")}
  <br>${back}`)
 }
-function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" aria-label="방 코드 6자리" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
+function join(){panel(`<h2>${clay?'클레이 사격 · ':''}방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" aria-label="방 코드 6자리" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+(clay?button('돌아가기','clayMenu()'):back))}
 function help(){
  panel(`<h2>게임 방법</h2><div class="rules">
  <p><b>01</b>　밝고 장애물 없는 곳에서 제자리를 지켜요.</p>
@@ -44,7 +45,7 @@ function feedback(freq){
  o.frequency.value=freq;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.09)
 }
 function send(type,data={}){if(s?.solo&&!socket)return practice(type,data);if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
-function stop(){endVision();v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ctx.clearRect(0,0,c.width,c.height);seen=0;locked=false}
+function stop(){stopClay();endVision();v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ctx.clearRect(0,0,c.width,c.height);seen=0;locked=false}
 function leave(msg=''){
  warm=null;send('leave');socket?.close();drill=false;retry=false;socket=null;s=null;stop();screenId=err='';offline=false;home(msg)
 }
@@ -52,11 +53,11 @@ function connect(type,code){
  if(window.AudioContext)audio ||= new AudioContext()
  if(type==='solo')return practice('ready')
  drill=type==='drill'
- const direct=drill||!window.useServer
+ const direct=clay||drill||!window.useServer
  if(!drill&&direct&&(!window.Peer||!window.RTCPeerConnection))return home('최신 Chrome에서 열어주세요.')
  panel('연결 중… '+exit)
  let w
- try{w=socket=direct?directRoom(type,code):new WebSocket(location.origin.replace(/^http/,'ws'))}
+ try{w=socket=direct?directRoom(type,code,clay):new WebSocket(location.origin.replace(/^http/,'ws'))}
  catch{return leave('연결을 시작할 수 없습니다. Chrome에서 다시 열어주세요.')}
  w.onopen=()=>send(type,{code,key:s?.key})
  w.onclose=e=>{
@@ -82,7 +83,7 @@ function connect(type,code){
  s=n;last=performance.now();render()
  if(previous?.round===n.round && n.phase==='play'){
    const before=previous.p[n.i],after=n.p[n.i]
-   if(after.hits>before.hits) showImpact('명중!',true)
+   if(after.hits>before.hits) showImpact(clay?'명중! +10점':'명중!',true)
    else if(after.shots>before.shots) showImpact('빗나감',false)
  }
  }
@@ -99,6 +100,7 @@ function showImpact(label,hit){
 let requesting=null
 async function camera(){
  if(requesting===socket)return
+ if(clay)enableMotion()
  requesting=socket
  const old=socket
  try{
@@ -107,7 +109,7 @@ async function camera(){
  v.srcObject=stream;await v.play()
  if(old!==socket)return
  stream.getVideoTracks()[0].onended=()=>{if(v.srcObject===stream){stop();send('away')}}
- err='';startVision();send('back')
+ err='';if(!clay)startVision();send('back')
  }catch(e){
    if(old!==socket)return
    err=({NotAllowedError:'주소창의 사이트 설정에서 카메라를 허용하세요.',NotFoundError:'카메라를 찾을 수 없습니다.',NotReadableError:'카메라를 쓰는 다른 앱을 닫고 다시 시도하세요.'})[e.name]||'Chrome에서 카메라 권한을 확인하세요.'
@@ -228,7 +230,11 @@ function act(type){
  const me=local?warm:s.p[s.i]
  if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
 
- const hit=locked&&performance.now()-seen<300
+ const hit=clay?clayHit():locked&&performance.now()-seen<300
+ if(clay&&hit&&type==="fire"&&!local){
+   if(clayState.pending)return
+   clayState.pending=true
+ }
  if(local){
    if(type==='reload')me.reload=performance.now()+1500
    else{
@@ -244,7 +250,7 @@ function warmupHUD(i,checking){
  return `${exit}
  <div id="warmup">
  <div><b></b><span></span></div>
- <button class="primary" id="ready" onclick="${checking?"send('ready')":"camera()"}">${checking?(drill?'연습 시작':'준비 완료'):'카메라 켜기'}</button>
+ <button class="primary" id="ready" onclick="${checking?"send('ready')":"camera()"}">${checking?(drill?(clay?'시작':'연습 시작'):'준비 완료'):'카메라 켜기'}</button>
  </div>
  ${drill?'':'<h2 class="roomCode">'+s.code+'</h2>'}
  <div id="aim">+</div><div id="impact"></div>${weaponHUD}`
@@ -255,6 +261,7 @@ function render(){
  const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
  if(id!==screenId){
  cancelAnimationFrame(animationFrame)
+ stopClayFrame()
  screenId=id
  if(view==='pause')panel((solo?'연습 일시 정지':'일시 정지 · 20초 내 연결 복구')+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
  if(view==='room'||view==='check'){
@@ -265,10 +272,10 @@ function render(){
 
  stop();feedback(720)
   const trainingRound=solo||drill
- const won=trainingRound?me.hits>=5:me.hp>them.hp
- const result=won?'승리':trainingRound?'시간 종료':me.hp===them.hp?'무승부':'패배'
- const summary=trainingRound?`명중 목표　${me.hits} / 5회`:`내 체력 ${me.hp}　·　상대 체력 ${them.hp}`
- panel(`<div class="result"><small>${trainingRound?'연습 결과':s.round+'라운드'}</small>
+ const won=clay?drill||me.hits>them.hits:trainingRound?me.hits>=5:me.hp>them.hp
+ const result=clay?(drill?'기록 도전 완료':won?'승리':me.hits===them.hits?'무승부':'패배'):won?'승리':trainingRound?'시간 종료':me.hp===them.hp?'무승부':'패배'
+ const summary=clay?clayResult(me,them):trainingRound?`명중 목표　${me.hits} / 5회`:`내 체력 ${me.hp}　·　상대 체력 ${them.hp}`
+ panel(`<div class="result"><small>${clay?'클레이 사격':trainingRound?'연습 결과':s.round+'라운드'}</small>
  <h2 class="${won?'won':''}">${result}</h2>${summary}
  <div class="scores"><div>발사<strong>${me.shots}발</strong></div><div>명중<strong>${me.hits}회</strong></div><div>명중률<strong>${Math.round(100*me.hits/(me.shots||1))}%</strong></div></div>
  ${button(trainingRound?'다시 하기':'재대결',solo?"send('ready')":'camera()','primary')}${button('로비로','leave()')}</div>`)
@@ -277,6 +284,10 @@ function render(){
  <div class="hud"><div>나 ${me.hp}<meter max=100 value=100></meter></div><div id="time"></div><div>상대<meter max=100 value=100></meter></div></div>
  ${solo?'<div id="dummy"></div>':''}<div id="aim">+</div><div id="status"></div><div id="impact"></div>
  ${weaponHUD}<button class="quit" aria-label="게임 나가기" onclick="leave()">×</button>`
+ if(clay&&view==='play'){
+   $('.hud').innerHTML='<div id="myScore"></div><div id="time"></div><div id="rivalScore"></div>'
+   startClay()
+ }
  if(view==='play'&&solo)animate()
  }
  const fresh=seen&&performance.now()-seen<300
@@ -287,10 +298,17 @@ function render(){
    updateAmmo(warm,time)
    $('#aim').classList.toggle('target',!!(locked&&fresh))
    setText('#warmup b',drill?'카메라 연습':me.ready?'상대가 준비 중입니다':!them?'상대 입장 대기 중':them.ready?'상대 준비 완료':'대결 준비')
+   if(clay){
+     if(drill)setText('#warmup b','클레이 사격')
+     setText('#warmup span',err||(!checking?'카메라를 켜고 준비하세요':motionBasis?'휴대폰을 움직여 조준하세요':'화면을 드래그해 조준하세요'))
+     disable('#ready',!!(checking&&(me.ready||!them)))
+     return
+   }
    setText('#warmup span',err||(!checking?'대기 중에도 자유롭게 발사할 수 있어요':fresh?'상대 인식 완료':targetMessage()))
    disable('#ready',!!(checking&&(me.ready||!them||!fresh)))
  }
  if(view!=='play')return
+ if(clay)return clayHud(me,them,now,start)
  const seconds=Math.min(180,Math.ceil((start+180000-now)/1000))
  $('#time').classList.toggle('urgent',seconds<=15)
  setText('#time',[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':'))

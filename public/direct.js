@@ -1,12 +1,12 @@
 // A data channel carries inputs and snapshots only. No media tracks are added.
-function directRoom(mode, suppliedCode) {
+function directRoom(mode, suppliedCode, clay=false) {
   const drill = mode === 'drill'
   const host = mode !== 'join'
   const code = host ? String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000) : suppliedCode
-  const name = 'room-battle-v4-' + code
+  const name = (clay?'room-clay-v1-':'room-battle-v4-') + code
   let peer, channel, tick, timer, heartbeat
   let lastPacket = Date.now()
-  const room = {code, phase:'wait', round:0, start:0, p:[]}
+  const room = {clay,code, phase:'wait', round:0, start:0, p:[]}
   const link = {
     readyState:1,
     send(raw) {

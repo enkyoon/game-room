@@ -107,3 +107,12 @@ a.link{display:inline-flex;align-items:center;min-height:48px}
 #ammo.urgent:before{color:#fff}
 #status{white-space:nowrap}
 #warmup{gap:16px;padding-inline:14px 7px}
+.clayBtn{background:#ff9455;color:#20162a;border-color:#ffc290;font-size:.87em}
+#pan{position:absolute;inset:0;touch-action:none}
+#disc{position:absolute;pointer-events:none;left:50%;top:50%;width:15.2dvmin;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff6030 0 24%,#fff7db 25% 36%,#ff6026 37% 57%,#a32915 58% 63%,#ffac46 64%);box-shadow:0 0 0 2px white,0 3px 0 4px #411421,0 5px 16px #15112a99}
+#disc.edge{background:#ff862e;clip-path:polygon(10% 20%,95% 50%,10% 80%,30% 50%);width:9dvmin}
+main:has(#disc) :is(#aim,#gun,#status,.hud){pointer-events:none}
+main:has(#disc) #gun{width:32dvmin;left:54%}
+main:has(#disc) #status{top:16%;font-size:.72em}
+#disc:not(.edge){z-index:1}
+main:has(#disc) :is(#aim,#impact,#fire,#load,.quit){z-index:2}

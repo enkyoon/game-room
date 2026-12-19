@@ -1,11 +1,11 @@
 const {WebSocketServer}=require('ws'),{randomInt,randomUUID}=require('crypto')
 const server=require('http').createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1).replace(/^public\//,'')||'index.html'
- if(!['index.html','game.webmanifest','app.js','direct.js','match.js','practice.js','style.css','arena.svg','vision/person.js','vision/pose.task','vision/vision_bundle.mjs','vision/wasm/vision_wasm_internal.js','vision/wasm/vision_wasm_internal.wasm','vision/wasm/vision_wasm_nosimd_internal.js','vision/wasm/vision_wasm_nosimd_internal.wasm'].includes(name))return res.writeHead(404).end()
+ if(!['index.html','game.webmanifest','app.js','clay.js','vendor/peer.js','direct.js','match.js','practice.js','style.css','arena.svg','vision/person.js','vision/pose.task','vision/vision_bundle.mjs','vision/wasm/vision_wasm_internal.js','vision/wasm/vision_wasm_internal.wasm','vision/wasm/vision_wasm_nosimd_internal.js','vision/wasm/vision_wasm_nosimd_internal.wasm'].includes(name))return res.writeHead(404).end()
  if(name==='index.html'){
    const html=require('fs').readFileSync(__dirname+'/../index.html','utf8')
    res.setHeader('Content-Type','text/html; charset=utf-8')
-   return res.end(html.replace(/<script src="vendor\/peer.*?<\/script>/g,'').replaceAll('vendor/','').replace('<!--transport-->','<script>window.useServer=true</script>'))
+   return res.end(html.replace('<!--transport-->','<script>window.useServer=true</script>'))
  }
  const dir='../public/'
  res.setHeader('Content-Type',({task:'application/octet-stream',wasm:'application/wasm',mjs:'application/javascript',webmanifest:'application/manifest+json',js:'application/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml'})[name.split('.').pop()]+'; charset=utf-8')
