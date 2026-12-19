@@ -1,18 +1,20 @@
 const $=s=>document.querySelector(s),main=$('main'),v=$('video'),c=$('canvas'),ctx=c.getContext('2d',{willReadFrequently:true})
-const detector=new AR.Detector({dictionaryName:'ARUCO'})
+const detector=window.AR&&new AR.Detector({dictionaryName:'ARUCO'})
 let retry=false,socket,s,screenId='',seq=0,seen=0,locked=false,err='',last=0,offline=false,audio
 const button=(text,action,style='')=>`<button class="${style}" onclick="${action}">${text}</button>`
 const exit=button('× 나가기','leave()','exit')
 function panel(html){main.innerHTML='<section class="panel">'+html+'</section>'}
 function home(msg=''){
  main.innerHTML=`<section class="home"><img src="arena.svg"><small>◈　1 V 1　 /　 AR DUEL</small><h1>ROOM<br><b>BATTLE</b></h1>
- ${button('＋ 방 만들기',"connect('create')",'primary')}${button('방 참여 →','join()')}<br>
- ${button('◎ 혼자 연습',"connect('solo')",'link')}${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
+ ${detector ? button('＋ 방 만들기',"connect('create')",'primary')+button('방 참여 →','join()')+'<br>'+button('◎ 혼자 연습',"connect('solo')",'link') : button('▶ 혼자 연습 시작',"connect('solo')",'primary')+'<br>'}
+ ${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
  <a class="link" href="cards.html" target="_blank">표식 카드 인쇄 ↗</a> ${msg}</section>`
 }
 const back=button('돌아가기','home()')
 function join(){panel(`<h2>방 참여</h2><form onsubmit="event.preventDefault();connect('join',this.code.value)"><input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6자리 코드"><button class="primary">입장</button></form>`+back)}
-function help(){panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>AIM을 누르고 있으면 화면이 확대됩니다. FIRE로 발사하세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
+function help(){
+ if(!detector)return panel('<h2>혼자 연습</h2><p>움직이는 원이 중앙 조준점과 겹치면 FIRE를 누르세요.<br>AIM을 누르고 있으면 확대됩니다.<br>탄창은 12발이며 5회 명중하면 승리합니다.<br>2인 대결은 별도 게임 서버에서 이용할 수 있습니다.</p>'+back)
+ panel('<h2>게임 방법</h2><p>밝은 실내에서 장애물을 치우고 제자리에 서세요.<br>카드 두 장을 인쇄해 A와 B가 한 장씩 옷에 붙이세요.<br>코드를 공유하고 상대 카드를 비춘 뒤 준비를 누르세요.<br>중앙 조준점에 상대 표식이 들어오면 발사하세요.<br>AIM을 누르고 있으면 화면이 확대됩니다. FIRE로 발사하세요.<br>5회 명중 또는 3분 후 체력이 높은 쪽이 승리합니다.</p>'+back)}
 function settings(){panel('<h2>설정</h2>'+['효과음','진동'].map((x,i)=>button(x+(localStorage[i]==='off'?' 꺼짐':' 켜짐'),`localStorage[${i}]=localStorage[${i}]==='off'?'on':'off';settings()`)).join('')+back)}
 function feedback(freq){
  if(localStorage[1]!=='off')navigator.vibrate?.(25)
@@ -20,13 +22,14 @@ function feedback(freq){
  const o=audio.createOscillator(),g=audio.createGain()
  o.frequency.value=freq;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.09)
 }
-function send(type,data={}){if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
+function send(type,data={}){if(!detector)return practice(type,data);if(socket?.readyState===1)socket.send(JSON.stringify({type,round:s?.round,...data}))}
 function stop(){v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ctx.clearRect(0,0,c.width,c.height);seen=0;locked=false}
 function leave(msg=''){
  send('leave');socket?.close();retry=false;socket=null;s=null;stop();screenId=err='';offline=false;home(msg)
 }
 function connect(type,code){
- audio ||= new AudioContext()
+ if(window.AudioContext)audio ||= new AudioContext()
+ if(!detector)return practice('ready')
  panel('연결 중… '+exit)
  const w=socket=new WebSocket(location.origin.replace(/^http/,'ws'))
  w.onopen=()=>send(type,{code,key:s?.key})
@@ -103,12 +106,12 @@ function act(type){
  if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
  send(type,{seq:++seq,hit:locked&&performance.now()-seen<200})
  feedback(type==='fire'?170:500)
- if(type==='fire')$('#gun').animate([{filter:'brightness(4)',bottom:'-3vh'},{}],160)
+ if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3vh'},{}],160)
 }
 function render(){
  const {i,p,solo,phase,now,start}=s,me=p[i],them=p[1-i]
  const view=s.pause?'pause':phase==='play'?'play':phase==='end'&&!me.ready&&!retry?'end':v.srcObject?'check':'room'
- const id=[view,me.ready,them?.ready,s.round,err,me.away].join()
+ const id=[view,me.ready,view==='room'&&them?.ready,s.round,err,me.away].join()
  if(id!==screenId){
  screenId=id;main.classList.remove('zoom')
  if(view==='pause')panel('일시 정지 · 20초 내 연결 복구'+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))

@@ -1,8 +1,13 @@
 const {WebSocketServer}=require('ws'),{randomInt,randomUUID}=require('crypto')
 const server=require('http').createServer((req,res)=>{
- const name=req.url.split('?')[0].slice(1)||'index.html'
- if(!['index.html','app.js','style.css','arena.svg','cards.html','cv.js','aruco.js'].includes(name))return res.writeHead(404).end()
- const dir=['cv.js','aruco.js'].includes(name)?'node_modules/js-aruco2/src/':'public/'
+ const name=req.url.split('?')[0].slice(1).replace(/^public\//,'')||'index.html'
+ if(!['index.html','app.js','practice.js','style.css','arena.svg','cards.html','cv.js','aruco.js'].includes(name))return res.writeHead(404).end()
+ if(name==='index.html'){
+   const html=require('fs').readFileSync(__dirname+'/../index.html','utf8')
+   res.setHeader('Content-Type','text/html; charset=utf-8')
+   return res.end(html.replace('<!--camera-->','<script src="cv.js"></script><script src="aruco.js"></script>'))
+ }
+ const dir=['cv.js','aruco.js'].includes(name)?'node_modules/js-aruco2/src/':'../public/'
  res.setHeader('Content-Type',({js:'application/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml'})[name.split('.').pop()]+'; charset=utf-8')
  require('fs').createReadStream(__dirname+'/'+dir+name).on('error',()=>res.writeHead(404).end()).pipe(res)
 })

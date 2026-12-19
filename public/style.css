@@ -49,3 +49,9 @@ body:has(.zoom) :is(video,canvas){transform:scale(1.45)}
 #load i{position:absolute;left:0;bottom:0;height:5px;background:#baff41;transition:width .12s linear}
 button:disabled{opacity:.6;cursor:default}
 #dummy{pointer-events:none}
+@media(orientation:portrait){
+ body:has(.home) #rotate{display:none}
+ .home{text-align:center}
+ .home img{position:static;width:min(65vw,31vh);display:block;transform:none;margin:0 auto 2vh}
+ h1{font-size:min(17vw,11vh)}
+}

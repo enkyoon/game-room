@@ -1,14 +1,17 @@
 # ROOM BATTLE v0.2
 
+[GitHub Pages에서 혼자 연습하기](https://enkyoon.github.io/room-battle/) · 서버 없이 실행됩니다.
+
 가로 화면에서 즐기는 모바일 웹 대결 게임입니다.
 
 ![게임 시작 화면](home.png)
 
 ## 혼자 연습하기
 
-Node.js 20 이상에서 아래 두 명령을 차례로 실행하세요.
+저장소 루트에서 Node.js 20 이상으로 아래 두 명령을 차례로 실행하세요.
 
 ```sh
+cd server
 npm ci
 npm start
 ```
@@ -17,7 +20,7 @@ npm start
 
 ## 두 명이 대결하기
 
-1. HTTPS와 WebSocket을 지원하는 Node.js 서버에 배포하세요. 빌드 명령은 `npm ci`, 시작 명령은 `npm start`입니다. 서버가 환경 변수 PORT를 사용합니다.
+1. HTTPS와 WebSocket을 지원하는 Node.js 서버에 배포하세요. 빌드 명령은 `npm --prefix server ci`, 시작 명령은 `npm --prefix server start`입니다. 서버가 환경 변수 PORT를 사용합니다.
 2. [표식 카드](cards.pdf)를 인쇄해 각각 A와 B를 옷에 붙이세요.
 3. 두 사람이 같은 주소로 접속하고 방장이 만든 6자리 코드를 공유하세요.
 4. 카메라를 허용하고 상대 카드를 비춘 뒤 두 사람 모두 준비 완료를 누르세요. 장애물 없는 곳에서 제자리를 지키세요.

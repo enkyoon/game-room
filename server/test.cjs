@@ -6,9 +6,9 @@ let code;const pages=[]
 for(let i=0;i<2;i++){
 const p=await b.newPage({viewport:{width:844,height:390}})
 pages.push(p);p.setDefaultTimeout(6500);p.on('pageerror',console.error)
-await p.goto('http://localhost:8080')
-if(!i)await p.screenshot({path:'home.png'})
-if(!i)await p.goto('http://localhost:8080/cards.html').then(()=>p.pdf({path:'cards.pdf',format:'A4'})).then(()=>p.goto('http://localhost:8080'))
+await p.goto(`http://localhost:${process.env.PORT||8080}`)
+if(!i)await p.screenshot({path:'../docs/home.png'})
+if(!i)await p.goto(`http://localhost:${process.env.PORT||8080}/cards.html`).then(()=>p.pdf({path:'../docs/cards.pdf',format:'A4'})).then(()=>p.goto(`http://localhost:${process.env.PORT||8080}`))
 await p.evaluate(async id=>{
 const img=new Image();img.src='data:image/svg+xml,'+encodeURIComponent(new AR.Dictionary('ARUCO').generateSVG(id));await img.decode()
 const a=document.createElement('canvas');a.width=844;a.height=390
@@ -45,7 +45,7 @@ await a.evaluate(()=>window.offset=287)
 await a.waitForSelector('text=조준 완료')
 await a.click('#fire')
 await a.waitForFunction(()=>s.p[1].hp===80&&document.querySelector('#impact').textContent.includes('명중'))
-await a.screenshot({path:'play.png'})
+await a.screenshot({path:'../docs/play.png'})
 console.log('zoom, miss, pause, resume, hit ok')
 for(let i=0;i<4;i++)await a.click('#fire')
 for(const p of pages)console.log(await p.innerText('h2'))
