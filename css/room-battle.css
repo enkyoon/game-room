@@ -116,3 +116,5 @@ main:has(#disc) #gun{width:32dvmin;left:54%}
 main:has(#disc) #status{top:16%;font-size:.72em}
 #disc:not(.edge){z-index:1}
 main:has(#disc) :is(#aim,#impact,#fire,#load,.quit){z-index:2}
+
+.portal-back{display:inline-block;font-size:.75em;text-decoration:none;margin:4px 0;color:#baff41}

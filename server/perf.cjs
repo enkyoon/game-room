@@ -9,7 +9,7 @@ async function run(b,root){
  p.on('pageerror',e=>errors.push(e.message))
  const remote=root.startsWith('http')
  if(!remote)await p.route('https://game.test/**',r=>r.fulfill({path:path.resolve(root,'.'+new URL(r.request().url()).pathname)}))
- await p.goto(remote?root:'https://game.test/index.html')
+ await p.goto(remote?root:'https://game.test/html/room-battle.html')
  const client=await p.context().newCDPSession(p)
  await client.send('Performance.enable')
  async function sample(){

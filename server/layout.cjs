@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
 try{
 const p=await b.newPage()
-await p.goto(process.argv[2]||'https://enkyoon.github.io/room-battle/')
+await p.goto(process.argv[2]||'http://localhost:3000/html/room-battle.html')
 const errors=[]
 for(const [width,height] of [[640,294],[844,390],[568,320],[740,260],[360,780],[1024,768]]){
  await p.setViewportSize({width,height})

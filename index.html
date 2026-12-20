@@ -1,5 +1,30 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="./public/"><link rel="manifest" href="game.webmanifest"><link rel="icon" href="arena.svg"><title>ROOM BATTLE</title><link rel=stylesheet href="style.css?v=10">
-<body><video muted playsinline></video><canvas hidden></canvas><main></main>
-<!--transport--><script src="match.js?v=10"></script>
-
-<script src="vendor/peer.js"></script><script src="direct.js?v=10"></script><script src="practice.js?v=8"></script><script src="clay.js?v=10"></script><script src="app.js?v=10"></script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111a22">
+<title>GAME ROOM — 게임 선택</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./index.html"><span class="mark">◆</span> GAME <b>ROOM</b></a></header>
+<main>
+<section class="heading"><div class="eyebrow">게임 라이브러리</div><h1>오늘은 어떤<br>게임을 할까요?</h1><p>게임을 선택하고 친구와 대전을 시작하세요.</p></section>
+<section class="library" aria-labelledby="games-heading">
+<div class="section-title"><h2 id="games-heading">게임 선택</h2><span id="game-count">2개 게임</span></div>
+<div class="games" id="game-list">
+<a class="game-card" href="html/room-battle.html">
+<div class="art room-art" aria-hidden="true"><img src="img/room-battle/arena.svg" alt=""><div class="art-name">ROOM<br><strong>BATTLE</strong></div></div>
+<div class="card-body"><span class="category">카메라 · 액션</span><h3>룸배틀</h3><p>카메라 대결, 혼자 연습, 클레이 사격을 즐겨보세요.</p><div class="card-bottom"><span class="mode"><span class="mode-dot"></span> 1~2인 플레이</span><span class="play">플레이 <span aria-hidden="true">→</span></span></div></div>
+</a>
+<a class="game-card" href="html/tactics-order.html">
+<div class="art" aria-hidden="true"><div class="art-grid"><i></i><i></i><i class="red">●</i><i class="red king">◆</i><i class="red">●</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="center">◇</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="blue">●</i><i class="blue king">◆</i><i class="blue">●</i><i></i><i></i></div><div class="art-name">TACTICS<br><strong>ORDER</strong></div></div>
+<div class="card-body"><span class="category">전략 · 보드게임</span><h3>전술 명령</h3><p>카드를 예약하고 상대 지휘관을 잡거나 중앙 거점을 점령하세요.</p><div class="card-bottom"><span class="mode"><span class="mode-dot"></span> 2인 온라인 대전</span><span class="play">플레이 <span aria-hidden="true">→</span></span></div></div>
+</a>
+</div>
+</section>
+</main>
+<footer>GAME ROOM</footer>
+<script src="js/main.js" defer></script>
+</body></html>

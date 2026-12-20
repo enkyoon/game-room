@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
  p.setDefaultTimeout(5000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(process.argv[2]||'https://enkyoon.github.io/room-battle/')
+ await p.goto(process.argv[2]||'http://localhost:3000/html/room-battle.html')
  await p.click('text=같이하기')
  await p.click('text=방 참여')
  await p.fill('input','ab123')

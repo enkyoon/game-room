@@ -11,7 +11,7 @@ const assert=require('node:assert/strict')
   screen.orientation.lock=async mode=>{window.locks.push(mode);throw new Error('locked by device')}
   Element.prototype.requestFullscreen=async()=>{throw new Error('no fullscreen')}
  })
- await p.goto(process.argv[2]||'https://enkyoon.github.io/room-battle/')
+ await p.goto(process.argv[2]||'http://localhost:3000/html/room-battle.html')
  const check=async()=>assert(await p.evaluate(()=>main.clientWidth>main.clientHeight&&!document.querySelector('#rotate')))
  await check()
  await p.tap('text=같이하기')

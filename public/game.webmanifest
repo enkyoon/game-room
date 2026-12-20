@@ -1,11 +1,17 @@
 {
-  "name":"ROOM BATTLE",
-  "short_name":"Room Battle",
-  "start_url":"../",
-  "scope":"../",
-  "display":"fullscreen",
-  "orientation":"landscape",
-  "background_color":"#0d0d20",
-  "theme_color":"#0d0d20",
-  "icons":[{"src":"arena.svg","sizes":"any","type":"image/svg+xml"}]
+  "name": "ROOM BATTLE",
+  "short_name": "Room Battle",
+  "start_url": "../html/room-battle.html",
+  "scope": "../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0d20",
+  "theme_color": "#0d0d20",
+  "icons": [
+    {
+      "src": "../img/room-battle/arena.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

@@ -6,9 +6,10 @@ const exit=button('× 나가기','leave()','exit')
 function panel(html){main.innerHTML='<section class="panel">'+html+'</section>'}
 function home(msg=''){
  clay=false
- main.innerHTML=`<section class="home"><img src="arena.svg"><small>◈　1 VS 1　 /　 카메라 대결</small><h1>ROOM<br><b>BATTLE</b></h1>
+ main.innerHTML=`<section class="home"><img src="img/room-battle/arena.svg"><small>◈　1 VS 1　 /　 카메라 대결</small><h1>ROOM<br><b>BATTLE</b></h1>
  ${button('같이하기','together()','primary')}${button('혼자 연습','training()')}<br>
  ${button('◎ 클레이 사격','clayMenu()','clayBtn')} ${button('게임 방법','help()','link')}${button('설정','settings()','link')}<br>
+ <a class="portal-back" href="index.html">← 게임 선택</a>
  </section>`
  if(msg)panel('<h2>연결 안내</h2><p></p>'+back)
  if(msg)main.querySelector('p').textContent=msg
@@ -141,7 +142,7 @@ function visionError(){
 }
 function startVision(){
  endVision()
- const worker=vision=new Worker(new URL('vision/person.js',document.baseURI))
+ const worker=vision=new Worker(new URL('public/vision/person.js',document.baseURI))
  watchdog=setTimeout(visionError,45000)
  worker.onerror=()=>{if(vision===worker)visionError()}
  worker.onmessage=({data})=>{

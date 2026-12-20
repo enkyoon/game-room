@@ -1,18 +1,22 @@
 const {WebSocketServer}=require('ws'),{randomInt,randomUUID}=require('crypto')
 const server=require('http').createServer((req,res)=>{
- const name=req.url.split('?')[0].slice(1).replace(/^public\//,'')||'index.html'
- if(!['index.html','game.webmanifest','app.js','clay.js','vendor/peer.js','direct.js','match.js','practice.js','style.css','arena.svg','vision/person.js','vision/pose.task','vision/vision_bundle.mjs','vision/wasm/vision_wasm_internal.js','vision/wasm/vision_wasm_internal.wasm','vision/wasm/vision_wasm_nosimd_internal.js','vision/wasm/vision_wasm_nosimd_internal.wasm'].includes(name))return res.writeHead(404).end()
- if(name==='index.html'){
-   const html=require('fs').readFileSync(__dirname+'/../index.html','utf8')
+ const {readFileSync,createReadStream}=require('fs'),{extname}=require('path')
+ const path=new URL(req.url,'http://localhost').pathname
+ if(path==='/'||path==='/html/room-battle.html'){
+   const html=readFileSync(__dirname+'/../html/room-battle.html','utf8')
    res.setHeader('Content-Type','text/html; charset=utf-8')
    return res.end(html.replace('<!--transport-->','<script>window.useServer=true</script>'))
  }
- const dir='../public/'
- res.setHeader('Content-Type',({task:'application/octet-stream',wasm:'application/wasm',mjs:'application/javascript',webmanifest:'application/manifest+json',js:'application/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml'})[name.split('.').pop()]+'; charset=utf-8')
- require('fs').createReadStream(__dirname+'/'+dir+name).on('error',()=>res.writeHead(404).end()).pipe(res)
+ if(path==='/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(readFileSync(__dirname+'/../index.html','utf8'))}
+ const rel=path.slice(1)
+ const types={'.task':'application/octet-stream','.wasm':'application/wasm','.mjs':'text/javascript','.webmanifest':'application/manifest+json','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.html':'text/html; charset=utf-8'}
+ const mime=types[extname(rel)]
+ if(!mime||! /^(html|css|js|img|public)\/[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(rel))return res.writeHead(404).end()
+ res.setHeader('Content-Type',mime)
+ createReadStream(__dirname+'/../'+rel).on('error',()=>res.writeHead(404).end()).pipe(res)
 })
 const rooms=new Map(), wss=new WebSocketServer({server,maxPayload:1024})
-const {stats,sync,applyInput,check}=require('../public/match.js')
+const {stats,sync,applyInput,check}=require('../js/room-battle/match.js')
 function drop(r){
  rooms.delete(r.code)
  for(const p of r.p)p.ws?.close(4000,'closed')

@@ -1,6 +1,6 @@
 # ROOM BATTLE · 1대1 카메라 대결
 
-[게임 열기](https://enkyoon.github.io/room-battle/)
+[게임 선택 화면](https://enkyoon.github.io/game-room/) — 저장소 이름 변경 및 Pages 배포 후 이용 가능
 
 ## 두 휴대폰으로 플레이
 1. 두 사람 모두 같은 일반 Wi-Fi에 접속해 Chrome에서 링크를 엽니다. 밝고 장애물이 없는 곳에서 서로 거리를 두고 제자리에 서세요.
@@ -26,7 +26,7 @@ npm --prefix server ci
 npm --prefix server start
 ```
 
-로컬 PC에서는 http://localhost:8080 을 사용합니다. 스마트폰에는 HTTPS와 WebSocket 지원 호스팅이 필요합니다. PORT 환경 변수를 지원하며 한 프로세스로 실행합니다.
+로컬 PC에서는 http://localhost:8080 을 사용합니다. 통합 포털 및 기존 PeerJS 모드는 루트에서 npm start 후 http://localhost:3000 에서 이용합니다. 스마트폰에는 HTTPS와 WebSocket 지원 호스팅이 필요합니다. PORT 환경 변수를 지원하며 한 프로세스로 실행합니다.
 
 ## 클레이 사격
 
