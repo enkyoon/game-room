@@ -1,7 +1,7 @@
 # GAME ROOM
 
 여러 브라우저 게임을 한 사이트에서 관리하는 게임 포털입니다.
-현재 제공 게임: 룸배틀(기존 카메라·클레이 게임), 전술 명령(TACTICS ORDER, 2인 전략 대전).
+현재 제공 게임: 룸배틀(기존 카메라·클레이 게임), 전술 명령(TACTICS ORDER, 2인 전략 대전), 배팅 오목(BIDDING GOMOKU, 2인 포인트 전략 게임).
 
 ## 구조
 
@@ -47,7 +47,7 @@ Node.js 20 이상 설치 후 VS Code에서 이 폴더를 열고 터미널에서 
 
 ## GitHub Pages로 배포
 
-룸배틀과 전술 명령 모두 기존 PeerJS(WebRTC) 연결 방식을 이용하므로
+룸배틀, 전술 명령, 배팅 오목 모두 기존 PeerJS(WebRTC) 연결 방식을 이용하므로
 GitHub Pages에 정적 파일을 배포하면 별도 게임 백엔드 없이 2인 대전을 이용할 수 있습니다.
 
 1. 저장소 Settings → Pages에서 Deploy from a branch, main, /(root)로 설정합니다.
@@ -70,9 +70,9 @@ GitHub Pages에 정적 파일을 배포하면 별도 게임 백엔드 없이 2�
 외부 백엔드는 공용 서버 권한 기반 경쟁 서비스를 개발할 때 선택적으로 확장할 수 있습니다.
 룸배틀의 기존 선택형 WebSocket 서버는 별개로 유지됩니다.
 
-## 새 게임 추가 (예: 배팅 오목)
+## 새 게임 추가 (배팅 오목 구조 예시)
 
-배팅 오목은 아직 구현하지 않았습니다. 개발할 때 아래 파일을 추가합니다.
+배팅 오목은 다음과 같이 게임별 파일을 분리해 구현했습니다. 이후 게임도 같은 구조를 사용합니다.
 
 - html/betting-omok.html
 - css/betting-omok.css
@@ -82,7 +82,7 @@ GitHub Pages에 정적 파일을 배포하면 별도 게임 백엔드 없이 2�
 - js/betting-omok-engine.mjs (게임 규칙 필요 시)
 - test/betting-omok.test.mjs
 
-게임별 독립적인 PeerJS 방 ID 접두사를 정하고 index.html 게임 카드 목록에 해당 페이지 링크를 추가합니다. 선택형 API 서버가 필요한 경우에만 server/index.mjs에 게임별 API를 등록합니다.
+새 게임은 독립적인 PeerJS 방 ID 접두사를 정하고 index.html 게임 카드 목록에 해당 페이지 링크를 추가합니다. 선택형 API 서버가 필요한 경우에만 server/index.mjs에 게임별 API를 등록합니다.
 기존 전술 명령은 독립된 파일을 유지합니다.
 게임 추가 운영 규칙은 AGENTS.md를 참고하세요.
 
@@ -108,3 +108,7 @@ PeerJS 테스트는 가상 데이터 채널로 방 생성·참가·비공개 카
 ## 기존 ROOM BATTLE
 기존 게임은 html/room-battle.html, js/room-battle/, css/room-battle.css, img/room-battle/를 사용하며, MediaPipe 및 PeerJS 런타임은 public/vision, public/vendor에 그대로 유지합니다. GitHub Pages에서 기존 PeerJS 모드로 이용할 수 있습니다. 기존 선택형 WebSocket 서버는 npm --prefix server ci 및 npm --prefix server start로 별도 실행할 수 있습니다(기본 8080). 상세 게임 안내는 docs/README.md 참조.
 저장소 이름을 game-room으로 변경하면 Pages 주소도 새 이름 기준으로 확인하세요.
+
+## 배팅 오목
+
+15×15 게임판, 2×2 구역의 ㄱ자 세 칸, 12P 신규 지급과 최대 4P 이월, 세 칸 동시 배치, B 동점은 선택자/A·C 동점은 반대편. 5개 이상 연속 승리, 동시 오목/45라운드/선택 불가 시 무승부입니다. 게임 내 가상 포인트로만 경쟁하며 현금 기능 없음. 상세 기획은 docs/betting-omok.md를 참고하세요.
