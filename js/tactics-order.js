@@ -1,23 +1,24 @@
-import {API_BASE} from './config.js';
-const API=API_BASE.replace(/\/+$/,'');
-const SESSION_KEY='game-room:tactics-order:'+location.pathname;
+import {connectTactics} from './tactics-peer.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let state=null,session=null,selected=null,draft=[],busy=false,polling=false,lastPlan='',toastTimer,epoch=0,clockOffset=0;
+let state=null,session=null,selected=null,draft=[],busy=false,lastPlan='',toastTimer,clockOffset=0;
 const urlCode=new URLSearchParams(location.search).get('room');if(urlCode)$('room').value=urlCode;
-try{session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');$('name').value=localStorage.getItem('tactics-name')||'';}catch{}
-function notice(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000);}
-function connected(ok){$('connection').classList.toggle('off',!ok);$('connection').innerHTML='<i></i> '+(ok?'서버 연결':'재연결 중');}
-async function request(path,data={}){const r=await fetch(API+'/api/tactics-order/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j;try{j=await r.json();}catch{throw new Error('게임 서버에 연결할 수 없습니다. 백엔드 주소와 배포 상태를 확인하세요.');}if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j;}
-function saveSession(){try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));localStorage.setItem('tactics-name',$('name').value);}catch{}}
-function showHome(){state=null;session=null;selected=null;draft=[];lastPlan='';try{sessionStorage.removeItem(SESSION_KEY);}catch{}$('home').hidden=false;$('arena').hidden=true;}
-async function enter(mode){if(busy)return;const name=$('name').value.trim();if(!name)return notice('닉네임을 입력하세요.');const code=$('room').value.trim();if(mode==='join'&&!/^\d{6}$/.test(code))return notice('6자리 방 코드를 입력하세요.');busy=true;try{const j=await request(mode,{name,code});session={code:j.state.code,token:j.token};saveSession();accept(j.state);}catch(e){notice(e.message);}finally{busy=false;}}
+try{$('name').value=localStorage.getItem('tactics-name')||'';}catch{}
+function notice(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000);}
+function status(label,ok=true){$('connection').classList.toggle('off',!ok);$('connection').innerHTML='<i></i> '+label;}
+function homeButtons(disabled){$('create').disabled=disabled;$('join').disabled=disabled;}
+function showHome(){const current=session;session=null;current?.close();state=null;selected=null;draft=[];lastPlan='';$('home').hidden=false;$('arena').hidden=true;homeButtons(!window.Peer);status('연결 준비');}
+async function enter(mode){if(busy||session)return;const name=$('name').value.trim();if(!name)return notice('닉네임을 입력하세요.');const code=$('room').value.trim();if(mode==='join'&&!/^\d{6}$/.test(code))return notice('6자리 방 코드를 입력하세요.');
+ busy=true;homeButtons(true);status('방 연결 중');$('serverMessage').hidden=true;
+ try{session=await connectTactics({mode,name,code,onState:accept,onStatus:s=>status(s==='connected'?'상대 연결됨':'상대 대기 중'),onDisconnect:msg=>{showHome();status('연결 종료',false);notice(msg);}});try{localStorage.setItem('tactics-name',name);}catch{}accept(session.getState());}
+ catch(e){showHome();status('연결 실패',false);$('serverMessage').textContent=e.message;$('serverMessage').hidden=false;}
+ finally{busy=false;if(!session)homeButtons(!window.Peer);}
+}
 $('create').onclick=()=>enter('create');$('join').onclick=()=>enter('join');$('room').addEventListener('keydown',e=>{if(e.key==='Enter')enter('join')});
-$('leave').onclick=()=>{if(confirm('이 화면에서 나가시겠습니까? 방은 서버에 잠시 유지됩니다.'))showHome();};
+$('leave').onclick=()=>{if(confirm('방에서 나가시겠습니까? 현재 대전이 종료됩니다.'))showHome();};
 async function copy(v){try{await navigator.clipboard.writeText(v);notice('복사했습니다.');}catch{prompt('복사할 내용을 선택하세요.',v);}}
 $('copy').onclick=()=>copy(state.code);$('invite').onclick=()=>copy(new URL('?room='+state.code,location.href).href);
-async function act(path,data={}){if(!session||busy)return;busy=true;epoch++;try{const j=await request(path,{...session,...data});selected=null;accept(j.state);connected(true);}catch(e){notice(e.message);}finally{busy=false;}}
-async function refresh(){if(!session||busy||polling)return;polling=true;const current=session,requestEpoch=epoch;try{const j=await request('state',current);if(session===current&&!busy&&requestEpoch===epoch)accept(j.state);connected(true);}catch(e){if(e.status===404||e.status===403){if(session===current){showHome();notice('방이 종료되었거나 입장 정보가 만료되었습니다.');}}else connected(false);}finally{polling=false;}}
+async function act(path,data={}){if(!session||busy)return;busy=true;const current=session;try{const s=await current.act(path,data);if(session===current){selected=null;accept(s);}}catch(e){notice(e.message);}finally{busy=false;}}
 function isPlanning(s){return s.phase==='setup'&&!s.players[s.side].ready||s.phase==='plan'&&s.turn===s.side;}
 function accept(s){clockOffset=s.serverNow-Date.now();if(state&&JSON.stringify({...state,serverNow:0})===JSON.stringify({...s,serverNow:0}))return;const key=isPlanning(s)?s.phase+':'+s.turns:'';if(key!==lastPlan){draft=[];lastPlan=key;}if(state&&(state.turn!==s.turn||state.turns!==s.turns||state.phase!==s.phase))selected=null;state=s;render();}
 function legal(piece,card){if(!piece||!card)return [];const row=Math.floor(piece.pos/7),col=piece.pos%7;return card.offsets.flatMap(([dx,dy])=>{const x=col+dx,y=row+dy;if(x<0||x>6||y<0||y>6)return [];const d=y*7+x;if(state.board.some(p=>p.pos===d&&p.side===piece.side))return [];if(card.slide){for(let i=1;i<Math.max(Math.abs(dx),Math.abs(dy));i++)if(state.board.some(p=>p.pos===(row+Math.sign(dy)*i)*7+col+Math.sign(dx)*i))return [];}return [d];});}
@@ -43,10 +44,8 @@ function render(){const s=state;if(!s)return;$('home').hidden=true;$('arena').hi
 }
 function tick(){if(!state?.deadline){$('clock').textContent='--:--';return;}const seconds=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000));$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
 $('hero').innerHTML=Array.from({length:49},(_,i)=>'<div>'+([2,4,44,46].includes(i)?'●':[3,45,24].includes(i)?'◆':'')+'</div>').join('');
-async function checkBackend(){
- if(session)return;
- if(!API&&location.hostname.endsWith('.github.io')){connected(false);$('connection').lastChild.textContent=' 서버 설정 필요';$('serverMessage').textContent='GitHub Pages에서는 화면만 제공됩니다. js/config.js에 배포한 게임 서버의 HTTPS 주소를 입력하세요.';$('serverMessage').hidden=false;$('create').disabled=true;$('join').disabled=true;return;}
- try{const r=await fetch(API+'/api/health',{cache:'no-store'});const data=await r.json();if(!r.ok||data.ok!==true)throw Error();connected(true);$('serverMessage').hidden=true;$('create').disabled=false;$('join').disabled=false;}
- catch{connected(false);$('serverMessage').textContent='게임 서버에 연결할 수 없습니다. 백엔드 배포 상태 및 js/config.js의 주소를 확인하세요.';$('serverMessage').hidden=false;$('create').disabled=true;$('join').disabled=true;}
-}
-setInterval(refresh,650);setInterval(tick,200);setInterval(checkBackend,5000);if(session)refresh();else checkBackend();
+setInterval(tick,200);
+if(window.Peer){homeButtons(false);status('연결 준비');}
+else{homeButtons(true);status('라이브러리 오류',false);$('serverMessage').textContent='연결 라이브러리를 불러오지 못했습니다. 페이지를 새로고침해 주세요.';$('serverMessage').hidden=false;}
+window.addEventListener('pagehide',()=>session?.close());
+window.addEventListener('pageshow',e=>{if(e.persisted)showHome();});

@@ -5,7 +5,7 @@
 <main>
 <section id="home" class="home">
   <div class="intro"><div class="eyebrow">2인 온라인 전략 대전</div><h1>움직이기 전에,<br><em>전략을 설계하라.</em></h1><p>이동 명령을 미리 정하고 상대의 지휘관을 포획하거나 중앙 거점을 점령하세요.</p><div class="hero-board" aria-hidden="true" id="hero"></div></div>
-  <div class="join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><label for="name">닉네임</label><input id="name" placeholder="이름을 입력하세요" maxlength="16" autocomplete="nickname"><button id="create" class="primary" disabled>새 대전방 만들기 <span>→</span></button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가 <span>→</span></button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다.</p></div>
+  <div class="join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><label for="name">닉네임</label><input id="name" placeholder="이름을 입력하세요" maxlength="16" autocomplete="nickname"><button id="create" class="primary" disabled>새 대전방 만들기 <span>→</span></button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가 <span>→</span></button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다. 방장이 페이지를 닫으면 대전이 종료됩니다.</p></div>
 </section>
 <section id="arena" hidden>
   <div class="room-bar"><div><div class="eyebrow">대전방</div><strong id="roomCode"></strong> <button id="copy" class="mini">코드 복사</button></div><button id="leave" class="mini">나가기</button></div>
@@ -22,4 +22,4 @@
   </div>
 </section>
 <div id="toast" role="alert" hidden></div>
-</main><footer>TACTICS ORDER <span>·</span> 실시간 전술 보드게임</footer><script type="module" src="../js/tactics-order.js"></script></body></html>
+</main><footer>TACTICS ORDER <span>·</span> 실시간 전술 보드게임</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=2"></script></body></html>
