@@ -1,10 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createRoom,joinRoom,applyAction,checkTime,view,validateCells,winningLines,SIZE,ALLOW_STRAIGHT} from '../js/betting-omok-engine.mjs';
-const shape=[0,1,SIZE];
+import {createRoom,joinRoom,applyAction,checkTime,view,validateCells,winningLines,SIZE} from '../js/betting-omok-engine.mjs';
+const shape=[0,1,2];
 const newGame=()=>joinRoom(createRoom('123456','A'),'B',1000);
-test('후보 위치 검증: 2×2 안에서 서로 다른 빈 칸 3개만 허용',()=>{
- const g=newGame();assert(validateCells(g.board,shape));assert.equal(validateCells(g.board,[0,1,2]),ALLOW_STRAIGHT);assert(!validateCells(g.board,[0,0,1]));assert(!validateCells(g.board,[14,15,16]));g.board[0]=0;assert(!validateCells(g.board,shape));
+test('후보 위치 검증: 한 줄로 이웃한 빈 칸 3개만 허용',()=>{
+ const g=newGame(),at=(r,c)=>r*SIZE+c;
+ assert(validateCells(g.board,shape),'가로');
+ assert(validateCells(g.board,[at(4,7),at(5,7),at(6,7)]),'세로');
+ assert(validateCells(g.board,[at(4,4),at(5,5),at(6,6)]),'오른쪽 아래 대각선');
+ assert(validateCells(g.board,[at(4,8),at(5,7),at(6,6)]),'왼쪽 아래 대각선');
+ assert(validateCells(g.board,[2,0,1]),'고르는 순서는 상관없음');
+ assert(!validateCells(g.board,[0,1,SIZE]),'ㄱ자');
+ assert(!validateCells(g.board,[0,1,3]),'떨어진 칸');
+ assert(!validateCells(g.board,[at(4,4),at(5,5),at(6,5)]),'꺾인 대각선');
+ assert(!validateCells(g.board,[0,0,1]),'중복');
+ assert(!validateCells(g.board,[13,14,15]),'가로 행 경계');
+ assert(!validateCells(g.board,[at(0,13),at(1,14),at(3,0)]),'대각선 행 경계');
+ g.board[0]=0;assert(!validateCells(g.board,shape),'이미 돌이 있는 칸');
 });
 test('세 칸 동시 배치: 차례, 초과 배팅, 비공개, 동점 우선권 및 포인트 이월',()=>{
  const g=newGame(),c=g.chooser,o=1-c;
@@ -17,7 +29,7 @@ test('세 칸 동시 배치: 차례, 초과 배팅, 비공개, 동점 우선권 
  applyAction(g,o,'bid',{round:1,bid:[4,2,1]},1003);
  assert.deepEqual(shape.map(i=>g.board[i]),[o,c,o]);assert.equal(g.round,2);assert.equal(g.chooser,o);assert.equal(g.players[c].points,16);assert.equal(g.players[o].points,16);
  assert.equal(g.last.round,1);assert.deepEqual(g.last.winners,[o,c,o]);
- assert.throws(()=>applyAction(g,o,'choose',{round:1,cells:[2,3,17]},1004),/라운드/);
+ assert.throws(()=>applyAction(g,o,'choose',{round:1,cells:[3,4,5]},1004),/라운드/);
 });
 test('타임아웃 자동 선택과 미제출 0P 적용',()=>{
  const g=newGame();assert(checkTime(g,g.deadline));assert.equal(g.phase,'bid');assert.equal(g.cells.length,3);
@@ -25,7 +37,7 @@ test('타임아웃 자동 선택과 미제출 0P 적용',()=>{
 });
 test('동시에 놓인 돌로 오목 승리 및 재대전',()=>{
  const g=newGame();[0,1,2,3].forEach(i=>g.board[i]=0); const c=g.chooser;
- applyAction(g,c,'choose',{round:1,cells:[4,5,19]},1001);
+ applyAction(g,c,'choose',{round:1,cells:[4,5,6]},1001);
  applyAction(g,0,'bid',{round:1,bid:[6,0,0]},1002);applyAction(g,1,'bid',{round:1,bid:[0,0,0]},1003);
  assert.equal(g.phase,'over');assert.equal(g.result.winner,0);assert.equal(winningLines(g.board,0).length,1);
  applyAction(g,0,'rematch',{},1004);assert.equal(g.phase,'over');applyAction(g,1,'rematch',{},1005);
@@ -36,8 +48,8 @@ test('같은 라운드에 양쪽 오목 완성 시 무승부',()=>{
  const g=newGame();[0,1,2,3].forEach(i=>g.board[i]=0);[5,20,35,50].forEach(i=>g.board[i]=1);
  // A=4는 흑 행을 닫고, C=20은 이미 차있으므로 5열의 기존 돌을 1~4행으로 옮긴다.
  g.board[5]=null;g.board[65]=1;
- // 다섯 번째 백돌은 5 (첫 행). A=4, B=5, C=19의 ㄱ자.
- applyAction(g,g.chooser,'choose',{round:1,cells:[4,5,19]},1001);
+ // 다섯 번째 백돌은 5 (첫 행). A=4, B=5, C=6의 가로 직선.
+ applyAction(g,g.chooser,'choose',{round:1,cells:[4,5,6]},1001);
  applyAction(g,0,'bid',{round:1,bid:[6,0,0]},1002);applyAction(g,1,'bid',{round:1,bid:[0,6,0]},1003);
  assert.equal(g.phase,'over');assert.equal(g.result.winner,null);
  assert.equal(g.result.lines[0].length,1);assert.equal(g.result.lines[1].length,1);

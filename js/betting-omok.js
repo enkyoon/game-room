@@ -1,5 +1,5 @@
 import {connectOmok} from './betting-omok-peer.mjs';
-import {SIZE,BASE_POINTS,CARRY_CAP,ALLOW_STRAIGHT,candidatePatterns,validateCells} from './betting-omok-engine.mjs';
+import {SIZE,BASE_POINTS,CARRY_CAP,candidatePatterns,validateCells} from './betting-omok-engine.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pos=i=>String.fromCharCode(65+i%SIZE)+(Math.floor(i/SIZE)+1);
@@ -36,7 +36,7 @@ function render(){
  const cells=bidding?s.cells:choosing?[...selected].sort((a,b)=>a-b):[];const allowed=new Set(choosing?candidatePatterns(s.board,selected).flat():[]);const recent=new Set(s.last?.cells||[]);const wins=new Set(s.result?.lines?.flat(2)||[]);
  $('board').innerHTML=s.board.map((v,i)=>{const j=cells.indexOf(i);const selectable=choosing&&v===null&&(allowed.has(i)||selected.includes(i));return '<button type="button" class="cell '+(selectable?'allowed ':'')+(j>=0?'chosen ':'')+(recent.has(i)?'recent ':'')+(wins.has(i)?'win':'')+'" data-cell="'+i+'" data-row="'+Math.floor(i/SIZE)+'" data-col="'+i%SIZE+'" aria-label="'+pos(i)+(v===null?' 빈 칸':v===0?' 흑돌':' 백돌')+(j>=0?' 선택 '+letters[j]:'')+'" '+(selectable?'':'disabled')+'>'+(v!==null?'<span class="stone '+(v===1?'white':'')+'"></span>':j>=0?'<span class="letter">'+letters[j]+'</span>':'')+'</button>';}).join('');
  $('board').onclick=e=>{const b=e.target.closest('[data-cell]');if(!b||!choosing||busy)return;const i=Number(b.dataset.cell);if(selected.includes(i))selected=selected.filter(x=>x!==i);else if(selected.length<3&&allowed.has(i))selected.push(i);render();};
- $('boardHint').textContent=choosing?(ALLOW_STRAIGHT?'직선 또는 ㄱ자 모양으로 빈 3칸을 지정하세요.':'2×2 구역 안의 빈 3칸을 ㄱ자로 지정하세요.'):bidding?'A·B·C가 이번 라운드의 경쟁 위치입니다.':'직전 라운드에 놓인 돌은 테두리로 표시합니다.';
+ $('boardHint').textContent=choosing?'가로·세로·대각선 중 한 줄로 나란한 빈 3칸을 지정하세요.':bidding?'A·B·C가 이번 라운드의 경쟁 위치입니다.':'직전 라운드에 놓인 돌은 테두리로 표시합니다.';
  $('actionTitle').textContent=choosing?'후보 위치 지정':canBid?'포인트 배팅':bidding?'상대 배팅 대기':s.phase==='over'?'게임 종료':'상대 선택 대기';
  $('actionSub').textContent=choosing?selected.length+'/3':bidding?(me.submitted?'확정 완료':'비공개'):'';
  $('instruction').textContent=choosing?'위치 세 곳을 탭한 뒤 확정하세요.':canBid?'상대방의 포인트는 확정 후 공개됩니다. 동점 우선권을 확인하세요.':bidding?'상대방이 확정하면 세 돌이 동시에 배치됩니다.':s.phase==='over'?'결과를 확인하거나 다시 대전하세요.':'상대방이 경쟁 위치를 지정하고 있습니다.';
@@ -51,6 +51,6 @@ function render(){
  tick();
 }
 function tick(){if(!state?.deadline){$('clock').textContent='--:--';return;}const t=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000));$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
-$('hero').innerHTML=Array.from({length:81},(_,i)=>'<i>'+([29,30,31,39,47].includes(i)?'<span></span>':[33,40,41,49].includes(i)?'<span class="white"></span>':[42,43,51].includes(i)?'<span class="mark">'+({42:'A',43:'B',51:'C'}[i])+'</span>':'')+'</i>').join('');
+$('hero').innerHTML=Array.from({length:81},(_,i)=>'<i>'+([29,30,31,39,47].includes(i)?'<span></span>':[33,40,41,49].includes(i)?'<span class="white"></span>':[42,43,44].includes(i)?'<span class="mark">'+({42:'A',43:'B',44:'C'}[i])+'</span>':'')+'</i>').join('');
 homeButtons(!window.Peer);status(window.Peer?'연결 준비':'라이브러리 오류',Boolean(window.Peer));if(!window.Peer){$('error').textContent='연결 라이브러리를 불러오지 못했습니다. 새로고침하세요.';$('error').hidden=false;}
 setInterval(tick,200);window.addEventListener('pagehide',()=>session?.close());window.addEventListener('pageshow',e=>{if(e.persisted)home();});

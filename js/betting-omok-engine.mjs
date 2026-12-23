@@ -1,8 +1,7 @@
 // 독자적인 3칸 경매 오목. 브라우저와 테스트가 동일한 순수 엔진을 사용한다.
 export const SIZE=15, MAX_ROUNDS=45, BASE_POINTS=12, CARRY_CAP=4;
 export const CHOOSE_MS=30000, BID_MS=45000;
-// 3칸이 2×2 구역 안에 들어가는 ㄱ자 형태. 직선 모드는 승인 후 선택 가능.
-export const ALLOW_STRAIGHT=false;
+// 후보 3칸은 반드시 한 줄로 이웃해야 한다. 가로·세로·양쪽 대각선 모두 가능.
 const directions=[[1,0],[0,1],[1,1],[1,-1]];
 const fail=msg=>{throw new Error(msg);};
 const player=name=>({name:String(name||'플레이어').trim().slice(0,16)||'플레이어',points:BASE_POINTS,bid:null});
@@ -11,11 +10,7 @@ const inside=(r,c)=>r>=0&&r<SIZE&&c>=0&&c<SIZE;
 const empty=(board,i)=>Number.isInteger(i)&&i>=0&&i<board.length&&board[i]===null;
 const canonical=cells=>[...cells].sort((a,b)=>a-b);
 const patterns=[];
-for(let r=0;r<SIZE-1;r++)for(let c=0;c<SIZE-1;c++){
- const square=[r*SIZE+c,r*SIZE+c+1,(r+1)*SIZE+c,(r+1)*SIZE+c+1];
- for(let skip=0;skip<4;skip++)patterns.push(square.filter((_,j)=>j!==skip));
-}
-if(ALLOW_STRAIGHT)for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)for(const [dr,dc] of directions){
+for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)for(const [dr,dc] of directions){
  if(inside(r+2*dr,c+2*dc))patterns.push(canonical([0,1,2].map(k=>(r+k*dr)*SIZE+c+k*dc)));
 }
 export function candidatePatterns(board,partial=[]){
@@ -37,7 +32,7 @@ function reset(g,now=Date.now(),first=Math.random()<.5?0:1){
 export function createRoom(code,name){const g={code:String(code),players:[player(name)]};reset(g);g.phase='lobby';g.deadline=null;return g;}
 export function joinRoom(g,name,now=Date.now()){if(g.players.length!==1||g.phase!=='lobby')fail('이미 두 명이 입장했습니다.');g.players.push(player(name));reset(g,now);return g;}
 function log(g,item){g.log=[item,...g.log].slice(0,8);}
-function choose(g,cells,now){if(!validateCells(g.board,cells))fail('비어 있는 ㄱ자 모양 세 칸을 선택하세요.');g.cells=canonical(cells);g.phase='bid';g.deadline=now+BID_MS;g.players.forEach(p=>p.bid=null);}
+function choose(g,cells,now){if(!validateCells(g.board,cells))fail('한 줄로 나란히 이어진 빈 세 칸을 선택하세요.');g.cells=canonical(cells);g.phase='bid';g.deadline=now+BID_MS;g.players.forEach(p=>p.bid=null);}
 function finish(g,winner,reason,lines=[[],[]]){g.phase='over';g.deadline=null;g.result={winner,reason,lines};}
 function resolve(g,now){
  const bids=g.players.map(p=>[...p.bid]);
