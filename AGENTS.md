@@ -27,7 +27,7 @@
 - room-battle: 기존 카메라 대결·연습·클레이. js/room-battle/ 및 css/room-battle.css 사용, public/vision 및 public/vendor 런타임은 원래 위치 유지. server/server.js는 기존 선택형 WebSocket 서버.
 - tactics-order: 전술 명령. 2인 카드 전략 게임. 5×6 판, 동물 카드 5장, 본인은 항상 아래쪽 파란색. js/tactics-peer.mjs 연결 모듈과 js/tactics-engine.mjs 공통 규칙 엔진 사용. PeerJS 접두사: game-room-tactics-v2-. 기존 HTTP API는 선택용으로 유지.
 
-- betting-omok: 15×15 배팅 오목. 한 라운드당 직선 3칸(가로·세로·대각선) 경쟁, 가상 포인트 12P + 최대 4P 이월, PeerJS 접두사 game-room-betting-omok-v1-. 파일은 betting-omok 이름으로 분리.
+- betting-omok: 15×15 배팅 오목. 한 라운드당 직선 3칸(가로·세로·대각선) 경쟁, 매 라운드 가상 포인트 10P + 남은 포인트 절반 이월, 칸마다 최소 1P, 동점은 다음 턴 플레이어, 정확히 5목만 승리, 배팅 숫자·보유 포인트는 상대에게 비공개. PeerJS 접두사 game-room-betting-omok-v2-. 파일은 betting-omok 이름으로 분리.
 
 ## 추후 추가 예정
 - 향후 칩 또는 배팅 요소를 도입할 경우 실제 현금, 충전, 환전, 출금과 연결하지 않는 게임용 가상 점수를 기준으로 설계한다.

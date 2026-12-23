@@ -1,13 +1,13 @@
-import {createRoom,joinRoom,applyAction,checkTime,view,SIZE} from './betting-omok-engine.mjs';
-export const PEER_PREFIX='game-room-betting-omok-v1-';
-const PROTOCOL=1, TIMEOUT=20000;
+import {createRoom,joinRoom,applyAction,checkTime,view,SIZE} from './betting-omok-engine.mjs?v=2';
+export const PEER_PREFIX='game-room-betting-omok-v2-';
+const PROTOCOL=2, TIMEOUT=20000;
 const message=(type,fields={})=>({v:PROTOCOL,type,...fields});
 function errorMessage(err){if(err?.type==='peer-unavailable')return '해당 방을 찾을 수 없습니다. 방 코드와 방장의 연결 상태를 확인하세요.';if(err?.type==='unavailable-id')return '방 코드가 이미 사용 중입니다.';return '연결 서비스에 접속할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';}
 function randomCode(){return String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);}
 function waitOpen(peer){
  return new Promise((resolve,reject)=>{let done=false;const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);peer.off?.('open',open);peer.off?.('error',fail);if(err)reject(err);else resolve();};const open=()=>finish();const fail=e=>finish(e);const timer=setTimeout(()=>finish(new Error('연결 시간 초과')),TIMEOUT);peer.on('open',open);peer.on('error',fail);if(peer.open)finish();});
 }
-function validSnapshot(s,code){return s&&s.code===code&&s.side===1&&['choose','bid','over'].includes(s.phase)&&Array.isArray(s.board)&&s.board.length===SIZE*SIZE&&s.board.every(v=>v===null||v===0||v===1)&&Array.isArray(s.players)&&s.players.length===2&&s.players.every(p=>typeof p.name==='string'&&Number.isInteger(p.points)&&p.points>=0&&p.points<=16&&typeof p.submitted==='boolean')&&Array.isArray(s.cells)&&s.cells.length<=3&&s.cells.every(i=>Number.isInteger(i)&&i>=0&&i<SIZE*SIZE)&&[0,1].includes(s.chooser)&&Number.isInteger(s.round)&&s.round>0&&Array.isArray(s.log)&&Array.isArray(s.rematch);}
+function validSnapshot(s,code){return s&&s.code===code&&s.side===1&&['choose','bid','over'].includes(s.phase)&&Array.isArray(s.board)&&s.board.length===SIZE*SIZE&&s.board.every(v=>v===null||v===0||v===1)&&Array.isArray(s.players)&&s.players.length===2&&s.players[0].points===null&&Number.isInteger(s.players[1].points)&&s.players[1].points>=0&&s.players[1].points<=20&&s.players.every(p=>typeof p.name==='string'&&typeof p.submitted==='boolean')&&Array.isArray(s.cells)&&s.cells.length<=3&&s.cells.every(i=>Number.isInteger(i)&&i>=0&&i<SIZE*SIZE)&&[0,1].includes(s.chooser)&&Number.isInteger(s.round)&&s.round>0&&Array.isArray(s.log)&&Array.isArray(s.rematch);}
 export async function connectOmok({mode,name,code,PeerClass=globalThis.Peer,onState=()=>{},onDisconnect=()=>{},onStatus=()=>{}}){
  if(typeof PeerClass!=='function')throw new Error('PeerJS를 불러올 수 없습니다. 페이지를 새로고침하세요.');
  if(!['create','join'].includes(mode))throw new Error('잘못된 입장 방식입니다.');

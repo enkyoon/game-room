@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#182026"><title>배팅 오목 — GAME ROOM</title><link rel="stylesheet" href="../css/betting-omok.css?v=2"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#182026"><title>배팅 오목 — GAME ROOM</title><link rel="stylesheet" href="../css/betting-omok.css?v=3"></head>
 <body>
 <header class="top"><a href="../index.html" class="back">← 게임 선택</a><div class="brand"><span>◈</span> BIDDING <b>GOMOKU</b></div><div id="connection" class="status"><i></i> 연결 확인</div></header>
 <main>
@@ -19,7 +19,7 @@
     <p id="boardHint" class="hint"></p>
    </section>
    <aside class="side"><section class="panel"><div class="panel-header"><h2 id="actionTitle">위치 선택</h2><span id="actionSub" class="eyebrow"></span></div><p id="instruction" class="muted"></p>
-    <div id="options"></div><div id="bids" hidden><div class="balance"><span>남은 포인트</span><strong id="remaining">12P</strong></div><div id="bidRows" class="bid-rows"></div><p id="nextPoints" class="muted"></p></div>
+    <div id="options"></div><div id="bids" hidden><div class="balance"><span>남은 포인트</span><strong id="remaining">10P</strong></div><div id="bidRows" class="bid-rows"></div><p id="nextPoints" class="muted"></p></div>
     <button id="confirm" class="primary" hidden>확정</button><button id="clear" class="secondary" hidden>선택 초기화</button>
    </section>
    <section id="lastPanel" class="panel" hidden><div class="panel-header"><h2>직전 라운드 결과</h2><span class="eyebrow" id="lastRound"></span></div><div id="lastResults"></div></section>
@@ -28,7 +28,7 @@
   </div>
  </div>
 </section>
-<details class="rules"><summary>게임 방법</summary><ul><li>15×15 바둑판에서 흑·백으로 대결합니다.</li><li>선택자는 한 줄로 나란히 이어진 빈 3칸을 고릅니다. 가로·세로·대각선 모두 가능합니다.</li><li>두 플레이어는 A·B·C 위치에 보유 포인트를 각자 비공개로 배분합니다. 0P도 가능합니다.</li><li>포인트가 높은 쪽이 각 위치를 획득합니다. 같은 포인트라면 B는 선택자, A·C는 상대가 획득합니다. 세 돌을 동시에 놓습니다.</li><li>사용한 포인트는 모두 차감됩니다. 다음 라운드에는 12P와 남은 포인트 최대 4P가 지급됩니다.</li><li>가로·세로·대각선 다섯 개 이상 연속이면 승리합니다. 동시 완성, 45라운드 도달 또는 선택 불가는 무승부입니다.</li><li>선택 시간 30초, 배팅 45초. 시간 초과 시 자동 선택 또는 미제출 배팅 0P로 진행합니다. 방장이 나가면 대전이 종료됩니다.</li></ul></details>
+<details class="rules"><summary>게임 방법</summary><ul><li>15×15 바둑판에서 흑·백으로 대결합니다.</li><li>선택자는 한 줄로 나란히 이어진 빈 3칸을 고릅니다. 가로·세로·대각선 모두 가능합니다.</li><li>두 플레이어는 A·B·C 위치에 보유 포인트를 각자 비공개로 배분합니다. 칸마다 최소 1P를 내야 합니다.</li><li>포인트가 높은 쪽이 각 위치를 획득합니다. 같은 포인트를 낸 칸은 다음 턴 플레이어(이번에 위치를 고르지 않은 사람)가 획득합니다. 세 돌을 동시에 놓습니다.</li><li>상대가 배팅한 숫자와 보유 포인트는 라운드가 끝난 뒤에도 공개되지 않습니다.</li><li>사용한 포인트는 모두 차감됩니다. 다음 라운드에는 새로 받는 10P에 남은 포인트의 절반(소수점 버림)이 더해집니다.</li><li>가로·세로·대각선 정확히 다섯 개가 이어져야 승리합니다. 여섯 개 이상은 승리로 치지 않습니다. 동시 완성, 45라운드 도달 또는 선택 불가는 무승부입니다.</li><li>선택 시간 30초, 배팅 45초. 위치 선택 시간을 넘기면 자동으로 선택되고, 배팅 시간을 넘기면 패배합니다. 두 사람 모두 배팅하지 않으면 무승부입니다. 방장이 나가면 대전이 종료됩니다.</li></ul></details>
 <div id="toast" role="alert" hidden></div>
 </main><footer>GAME ROOM · BIDDING GOMOKU</footer>
-<script src="../public/vendor/peer.js"></script><script src="../js/nickname.js"></script><script type="module" src="../js/betting-omok.js?v=3"></script></body></html>
+<script src="../public/vendor/peer.js"></script><script src="../js/nickname.js"></script><script type="module" src="../js/betting-omok.js?v=4"></script></body></html>

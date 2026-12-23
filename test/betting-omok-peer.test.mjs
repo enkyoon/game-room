@@ -29,12 +29,12 @@ test('배팅 오목 PeerJS 2인 접속, 비공개 배분, 동기화, 세 번째 
  const chooser=hs.chooser===0?h:g,other=hs.chooser===0?g:h;
  await assert.rejects(other.act('choose',{round:1,cells:[0,1,2]}),/차례/);
  await chooser.act('choose',{round:1,cells:[0,1,2]});await flush();
- await h.act('bid',{round:1,bid:[1,8,2]});await flush();
- assert.equal(gs.players[0].bid,null);assert.equal(gs.players[0].submitted,true);
+ await h.act('bid',{round:1,bid:[1,7,2]});await flush();
+ assert.equal(gs.players[0].bid,null);assert.equal(gs.players[0].submitted,true);assert.equal(gs.players[0].points,null);assert.equal(hs.players[1].points,null);assert.equal(gs.players[1].points,10);
  await assert.rejects(g.act('bid',{round:1,bid:[20,0,0]}),/보유/);
  await g.act('bid',{round:1,bid:[3,1,4]});await flush();
  assert.deepEqual(hs.board,gs.board);assert.deepEqual([hs.board[0],hs.board[1],hs.board[2]],[1,0,1]);assert.equal(hs.round,2);
- assert.deepEqual(gs.last.bids,[[1,8,2],[3,1,4]]);
+ assert.deepEqual(hs.last.bid,[1,7,2]);assert.deepEqual(gs.last.bid,[3,1,4]);assert.equal(gs.last.bids,undefined);assert.equal(gs.players[1].points,11);
  g.close();await flush();assert.match(disconnect,/끊겼습니다/);
  }finally{h?.close();g?.close();}
 });
