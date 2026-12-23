@@ -172,10 +172,6 @@ i {
     0 0 16px currentColor,
     inset 0 3px #fff5;
 }
-#clock {
-  font: bold 26px monospace;
-  color: #ffd68e;
-}
 #err {
   min-height: 22px;
   color: #ff9894;
@@ -312,3 +308,27 @@ input {
 section {
   margin-top: 20px;
 }
+/* 시간 막대: 높이를 고정해 10초 강조 때도 화면이 밀리지 않는다 */
+.timer{position:sticky;top:8px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px;width:min(94%,710px);margin:16px auto 0;padding:0 20px 10px;overflow:hidden;background:#1a1e2a;border:2px solid #ffffff30;border-radius:12px;box-shadow:0 6px 18px #0005}
+.timer.mine{border-color:#ffd68e}
+.timer-label{word-break:keep-all;font-size:16px;font-weight:600;line-height:1.35;color:#c1c6d2;text-align:left}
+.timer.mine .timer-label{color:#faf4e7}
+.clock{flex-shrink:0;font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#faf4e7}
+.timer.mine .clock{color:#ffd68e}
+.timer-track{position:absolute;left:0;right:0;bottom:0;height:10px;background:#0005}
+.timer-track i{display:block;width:0;height:100%;margin:0;border-radius:0;background:#8d959d;transition:width .2s linear}
+.timer.mine .timer-track i{background:#ffd68e}
+.timer.hurry{background:#b3220f;border-color:#fff}
+.timer.hurry .timer-label,.timer.hurry .clock{color:#fff}
+.timer.hurry .timer-label{font-size:18px;font-weight:700}
+.timer.hurry .clock{font-size:54px}
+.timer.hurry .timer-track i{background:#fff}
+.timer.mine.hurry{animation:timer-flash 1s ease-in-out infinite}
+.timer.mine.hurry .clock{animation:timer-beat 1s ease-in-out infinite}
+.time-alert:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 6px #ff3b20,inset 0 0 70px 12px #ff3b20aa;animation:edge-flash 1s ease-in-out infinite}
+@keyframes timer-flash{50%{background:#e6331a}}
+@keyframes timer-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}}
+@keyframes edge-flash{50%{opacity:.35}}
+@media(max-width:520px){.timer{height:68px;padding:0 14px 10px}.timer-label,.timer.hurry .timer-label{font-size:15px}.clock{font-size:32px}.timer.hurry .clock{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.timer.mine.hurry,.timer.mine.hurry .clock,.time-alert:after{animation:none}}
+.timer[hidden]{display:none}

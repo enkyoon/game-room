@@ -1,5 +1,5 @@
 import {connectOmok} from './betting-omok-peer.mjs';
-import {SIZE,BASE_POINTS,CARRY_CAP,candidatePatterns,validateCells} from './betting-omok-engine.mjs';
+import {SIZE,BASE_POINTS,CARRY_CAP,CHOOSE_MS,BID_MS,candidatePatterns,validateCells} from './betting-omok-engine.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pos=i=>String.fromCharCode(65+i%SIZE)+(Math.floor(i/SIZE)+1);
@@ -50,7 +50,16 @@ function render(){
  $('result').hidden=s.phase!=='over';if(s.phase==='over'){$('result').innerHTML='<h2>'+(s.result.winner===null?'무승부':s.result.winner===s.side?'승리했습니다':'패배했습니다')+'</h2><p>'+esc(s.result.reason)+'</p><button id="rematch" class="primary" '+(s.rematch[s.side]?'disabled':'')+'>'+(s.rematch[s.side]?'상대 수락 대기 중':'다시 대전')+'</button>';$('rematch').onclick=()=>act('rematch');}
  tick();
 }
-function tick(){if(!state?.deadline){$('clock').textContent='--:--';return;}const t=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000));$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function tick(){
+ const s=state,running=Boolean(s?.deadline),ms=running?Math.max(0,s.deadline-Date.now()-clockOffset):0,left=Math.ceil(ms/1000);
+ const mine=running&&(s.phase==='choose'?s.chooser===s.side:!s.players[s.side].submitted),hurry=running&&left<=10;
+ $('timer').classList.toggle('mine',mine);$('timer').classList.toggle('hurry',hurry);
+ // 내 시간이 10초 남으면 화면 가장자리도 붉게 깜빡인다.
+ document.body.classList.toggle('time-alert',mine&&hurry);
+ $('timerBar').style.width=(running?Math.min(100,ms/(s.phase==='choose'?CHOOSE_MS:BID_MS)*100):0)+'%';
+ $('clock').textContent=running?left+'초':'';
+ $('timerLabel').textContent=!running?(s?.phase==='over'?'대전 종료':''):hurry?(mine?'서두르세요! 내 시간이 얼마 안 남았어요':'상대 시간이 얼마 안 남았어요'):mine?(s.phase==='choose'?'내 남은 시간 · 위치 선택':'내 남은 시간 · 포인트 배팅'):'상대 남은 시간';
+}
 $('hero').innerHTML=Array.from({length:81},(_,i)=>'<i>'+([29,30,31,39,47].includes(i)?'<span></span>':[33,40,41,49].includes(i)?'<span class="white"></span>':[42,43,44].includes(i)?'<span class="mark">'+({42:'A',43:'B',44:'C'}[i])+'</span>':'')+'</i>').join('');
 homeButtons(!window.Peer);status(window.Peer?'연결 준비':'라이브러리 오류',Boolean(window.Peer));if(!window.Peer){$('error').textContent='연결 라이브러리를 불러오지 못했습니다. 새로고침하세요.';$('error').hidden=false;}
 setInterval(tick,200);window.addEventListener('pagehide',()=>session?.close());window.addEventListener('pageshow',e=>{if(e.persisted)home();});

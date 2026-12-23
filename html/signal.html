@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>수식 신호등</title>
-  <link rel="stylesheet" href="../css/signal.css?v=2" />
+  <link rel="stylesheet" href="../css/signal.css?v=3" />
   <body>
     <header>
       <a href="../index.html">◆ GAME ROOM</a>
@@ -22,6 +22,11 @@
     </header>
     <div id="bar"></div>
     <div id="notice" role="alert"></div>
+    <div id="timer" class="timer" role="timer" hidden>
+      <span id="timerLabel" class="timer-label"></span>
+      <strong id="clock" class="clock"></strong>
+      <div class="timer-track"><i id="timerBar"></i></div>
+    </div>
     <main></main>
     <dialog id="rules">
       <h2>게임 방법</h2>
@@ -39,6 +44,6 @@
     </dialog>
     <script src="../public/vendor/peer.js"></script>
     <script src="../js/nickname.js"></script>
-    <script type="module" src="../js/signal.js?v=2"></script>
+    <script type="module" src="../js/signal.js?v=3"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import {connectTactics} from './tactics-peer.mjs';
-import {CELLS,COLS,FULL_CARDS,HOMES,cards,legal,makeBoard} from './tactics-engine.mjs';
+import {CELLS,COLS,FULL_CARDS,HOMES,TURN_MS,cards,legal,makeBoard} from './tactics-engine.mjs';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -137,9 +137,15 @@ function render(){
 }
 
 function tick(){
-  const left=state?.deadline?Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000)):null;
-  $('clock').textContent=left===null?'--':left+'초';
-  $('clock').classList.toggle('hurry',left!==null&&left<=10);
+  const s=state,running=Boolean(s?.deadline),ms=running?Math.max(0,s.deadline-Date.now()-clockOffset):0,left=Math.ceil(ms/1000);
+  const mine=running&&(isPlanning(s)||isMoving(s)),hurry=running&&left<=10;
+  $('timer').classList.toggle('mine',mine);
+  $('timer').classList.toggle('hurry',hurry);
+  // 내 시간이 10초 남으면 화면 가장자리도 붉게 깜빡인다.
+  document.body.classList.toggle('time-alert',mine&&hurry);
+  $('timerBar').style.width=(running?Math.min(100,ms/TURN_MS*100):0)+'%';
+  $('clock').textContent=running?left+'초':'';
+  $('timerLabel').textContent=!s?'':s.phase==='over'?'대전 종료':!running?'첫 카드 배치는 시간 제한이 없어요':hurry?(mine?'서두르세요! 내 시간이 얼마 안 남았어요':'상대 시간이 얼마 안 남았어요'):mine?'내 남은 시간':'상대 남은 시간';
 }
 $('hero').innerHTML=Array.from({length:CELLS},(_,i)=>{const p=makeBoard().find(q=>q.pos===i);return '<div class="cell">'+(p?'<span class="piece '+(p.side?'red':'blue')+' '+p.kind+'">'+(p.kind==='king'?CROWN:'')+'</span>':'')+'</div>';}).join('');
 $('heroCards').innerHTML=Object.values(cards).map(c=>'<div class="slot face">'+pattern(c)+'<span class="slot-label">'+c.name+'</span></div>').join('');

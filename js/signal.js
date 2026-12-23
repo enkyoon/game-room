@@ -1,6 +1,7 @@
 import { connectSignal } from "./signal-peer.mjs";
 const main = document.querySelector("main"),
   keys = "0123456789+-×÷=^",
+  GUESS_MS = 300000, // signal-engine.mjs의 추리 시간(5분)과 같다
   legend =
     "<div class=legend><div><i class=r></i>없음·초과</div><div><i class=y></i>위치 다름</div><div><i class=g></i>정확히 일치</div></div>";
 const esc = (v) =>
@@ -41,7 +42,7 @@ function edit() {
       (setup ? "정답 설정" : "ROUND " + (state.rows.length + 1)) +
       "</small><h2>" +
       (setup ? "나의 비밀 수식" : "상대 수식 추리") +
-      "</h2><div id=clock></div><p>" +
+      "</h2><p>" +
       (setup
         ? "양쪽 값이 같은 등식을 9칸에 입력하세요.<br>기호는 붙여 쓸 수 없어요. 예시　3×6+7=5^2"
         : "숫자와 기호를 자유롭게 조합하세요.") +
@@ -129,6 +130,8 @@ async function connect(mode) {
       onState: render,
       onDisconnect: (reason) => {
         active = false;
+        end = 0;
+        tick();
         bar.textContent = "";
         show("<h2>연결 종료</h2>" + go("대기실로", "reload"));
         notice.textContent = reason;
@@ -196,17 +199,20 @@ function render(s) {
     end = s.phase === "guess" ? Date.now() + s.remaining : 0;
     if (!s.ready[s.side]) {
       if (!same || !active) edit();
+      tick();
       return;
     }
     active = false;
+    tick();
     show(
-      '<h2>제출 완료</h2><p>상대를 기다리고 있어요.</p><div id="clock"></div>',
+      '<h2>제출 완료</h2><p>상대를 기다리고 있어요.</p>',
       record(),
     );
     return;
   }
   active = false;
   end = 0;
+  tick();
   const last = s.rows.at(-1),
     win = last.map((v) => v?.colors === "ggggggggg");
   const title = win.every(Boolean)
@@ -252,10 +258,27 @@ async function submitTurn() {
   }
 }
 function tick() {
-  const el = document.querySelector("#clock");
-  if (!end || !el) return;
-  const t = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-  el.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  const $ = (id) => document.getElementById(id),
+    ms = end ? Math.max(0, end - Date.now()) : 0,
+    left = Math.ceil(ms / 1000),
+    mine = Boolean(end) && active,
+    hurry = Boolean(end) && left <= 10;
+  $("timer").hidden = !end;
+  $("timer").classList.toggle("mine", mine);
+  $("timer").classList.toggle("hurry", hurry);
+  // 내 시간이 10초 남으면 화면 가장자리도 붉게 깜빡인다.
+  document.body.classList.toggle("time-alert", mine && hurry);
+  $("timerBar").style.width = Math.min(100, (ms / GUESS_MS) * 100) + "%";
+  $("clock").textContent = hurry
+    ? left + "초"
+    : Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  $("timerLabel").textContent = hurry
+    ? mine
+      ? "서두르세요! 내 시간이 얼마 안 남았어요"
+      : "상대 시간이 얼마 안 남았어요"
+    : mine
+      ? "내 남은 시간"
+      : "상대 남은 시간";
 }
 async function copyLink() {
   const url = location.origin + location.pathname + "?room=" + state.code;

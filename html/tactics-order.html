@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c3035"><title>전술 명령 — TACTICS ORDER</title><link rel="stylesheet" href="../css/tactics-order.css?v=3"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c3035"><title>전술 명령 — TACTICS ORDER</title><link rel="stylesheet" href="../css/tactics-order.css?v=4"></head>
 <body>
 <script src="../js/nickname.js"></script>
 <header class="top"><a class="back-link" href="../index.html" aria-label="게임 선택으로 돌아가기">← 게임 선택</a><div class="brand">전술 명령 <small>TACTICS ORDER</small></div><div id="connection" class="status"><i></i> 연결 확인 중</div></header>
@@ -16,6 +16,7 @@
   <div class="room-bar"><div><span class="room-label">방 코드</span> <strong id="roomCode"></strong> <button id="copy" class="mini">코드 복사</button></div><button id="leave" class="mini">나가기</button></div>
   <div id="waiting" class="panel waiting" hidden><span class="spinner"></span><h2>상대방을 기다리는 중</h2><p>친구에게 방 코드나 초대 링크를 보내주세요.</p><button id="invite" class="primary">초대 링크 복사</button></div>
   <div id="match" hidden>
+    <div id="timer" class="timer" role="timer"><span id="timerLabel" class="timer-label"></span><strong id="clock" class="clock"></strong><div class="timer-track"><i id="timerBar"></i></div></div>
     <div class="layout">
       <section class="table" aria-label="게임판과 카드">
         <div id="foeBar" class="player red"></div>
@@ -29,7 +30,7 @@
       <aside class="sidebar">
         <section id="result" class="panel result" hidden></section>
         <section class="panel orders">
-          <div class="section-head"><h2 id="turnTitle">카드 배치</h2><div id="clock" class="clock">--</div></div>
+          <div class="section-head"><h2 id="turnTitle">카드 배치</h2></div>
           <p id="instruction" aria-live="polite"></p>
           <h3 id="catalogTitle">동물별 이동</h3>
           <div id="catalog" class="catalog"></div>
@@ -52,4 +53,4 @@
   <li>제한 시간은 90초입니다. 시간 안에 움직이지 못하면 상대가 그 카드로 내 말을 원하는 곳에 옮깁니다. 재배치 시간이 지나면 카드가 자동으로 놓입니다.</li>
 </ul></details>
 <div id="toast" role="alert" hidden></div>
-</main><footer>GAME ROOM · 전술 명령</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=4"></script></body></html>
+</main><footer>GAME ROOM · 전술 명령</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=5"></script></body></html>
