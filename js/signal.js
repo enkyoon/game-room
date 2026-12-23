@@ -1,0 +1,273 @@
+import { connectSignal } from "./signal-peer.mjs";
+const main = document.querySelector("main"),
+  keys = "0123456789+-×÷=^",
+  legend =
+    "<div class=legend><div><i class=r></i>없음·초과</div><div><i class=y></i>위치 다름</div><div><i class=g></i>정확히 일치</div></div>";
+function tiles(s, c) {
+  return (
+    "<div class=row>" +
+    [...s]
+      .map((x, i) => '<span class="' + c[i] + '">' + x + "</span>")
+      .join("") +
+    "</div>"
+  );
+}
+function show(html) {
+  main.innerHTML = "<section>" + html + "</section>";
+  scrollTo(0, 0);
+}
+function go(label, fn) {
+  return '<button class=go onclick="' + fn + '()">' + label + "</button>";
+}
+function edit() {
+  let setup = state.phase === "setup";
+  active = true;
+  draft = Array(9).fill("");
+  pos = 0;
+  let btns = (s) =>
+    [...s]
+      .map((x) => "<button onclick=\"press('" + x + "')\">" + x + "</button>")
+      .join("");
+  show(
+    "<small>" +
+      who(state.side) +
+      "　 /　" +
+      (setup ? "정답 설정" : "ROUND " + (state.rows.length + 1)) +
+      "</small><h2>" +
+      (setup ? "나의 비밀 수식" : "상대 수식 추리") +
+      "</h2><div id=clock></div><p>" +
+      (setup
+        ? "양쪽 값이 같은 등식을 9칸에 입력하세요.<br>기호는 붙여 쓸 수 없어요. 예시　3×6+7=5^2"
+        : "숫자와 기호를 자유롭게 조합하세요.") +
+      "</p><div class=row id=slots></div><div id=err role=status></div><div class=keys>" +
+      btns(keys.slice(0, 10)) +
+      '</div><div class="keys ops">' +
+      btns(keys.slice(10)) +
+      '<button onclick="press(\'Backspace\')">⌫</button><button onclick="clearDraft()">초기화</button></div>' +
+      go(setup ? "정답 확정" : "답안 제출", "submitTurn") +
+      (setup ? "" : legend + record()),
+  );
+  draw();
+  tick();
+}
+function draw() {
+  slots.innerHTML = draft
+    .map(
+      (x, i) =>
+        '<button aria-label="' +
+        (i + 1) +
+        '번째 칸" class="' +
+        (i === pos ? "on" : "") +
+        '" onclick="selectSlot(' +
+        i +
+        ')">' +
+        x +
+        "</button>",
+    )
+    .join("");
+  err.textContent = "";
+}
+function press(x) {
+  if (!active) return;
+  if (end && Date.now() >= end) return tick();
+  if (x === "Enter") return submitTurn();
+  if (x === "Backspace") draft[(pos = Math.max(0, pos - 1))] = "";
+  else if (x === "ArrowLeft") pos = Math.max(0, pos - 1);
+  else if (x === "ArrowRight") pos = Math.min(9, pos + 1);
+  else if (keys.includes(x) && pos < 9) draft[pos++] = x;
+  draw();
+}
+document.onkeydown = (e) => {
+  if (!active || rules.open || e.ctrlKey || e.metaKey || e.repeat) return;
+  let x = { "*": "×", "/": "÷", x: "×", "−": "-" }[e.key] || e.key;
+  if (
+    keys.includes(x) ||
+    ["Enter", "Backspace", "ArrowLeft", "ArrowRight"].includes(x)
+  ) {
+    e.preventDefault();
+    press(x);
+  }
+};
+let active = false,
+  end = 0,
+  pos,
+  draft,
+  state,
+  client,
+  busy = false;
+const who = (i) => (i === 0 ? "방장" : "참가자");
+const invited = new URLSearchParams(location.search).get("room");
+function home() {
+  show(
+    '<div class=lights><i class=r style="color:#f55552"></i><i class=y style="color:#f2c347"></i><i class=g style="color:#36cf99"></i></div><h1>수식 신호등</h1><small>ONLINE　 /　 1 VS 1</small><p>아홉 칸의 비밀 수식을 만들고<br>세 가지 색으로 상대의 수식을 추리하세요.</p>' +
+      tiles("9^=3×16+8", "rryyyygrr") +
+      legend +
+      go("방 만들기", "create") +
+      '<p><input id="code" aria-label="방 코드" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리"> <button onclick="join()">참가하기</button></p><small>방장이 나가면 게임이 종료됩니다.</small>',
+  );
+  if (/^\d{6}$/.test(invited)) document.querySelector("#code").value = invited;
+  document.querySelector("#code").onkeydown = (e) => {
+    if (e.key === "Enter") join();
+  };
+}
+async function connect(mode) {
+  if (busy || client) return;
+  busy = true;
+  notice.textContent = "연결 중…";
+  try {
+    client = await connectSignal({
+      mode,
+      name: "player",
+      code: document.querySelector("#code").value.trim(),
+      onState: render,
+      onDisconnect: (reason) => {
+        active = false;
+        bar.textContent = "";
+        show("<h2>연결 종료</h2>" + go("대기실로", "reload"));
+        notice.textContent = reason;
+      },
+    });
+  } catch (e) {
+    notice.textContent = e.message;
+  } finally {
+    busy = false;
+  }
+}
+function record() {
+  return (
+    "<div class=history>" +
+    state.rows
+      .map(
+        (row, k) =>
+          "<article><small>ROUND " +
+          (k + 1) +
+          "</small>" +
+          [state.side, 1 - state.side]
+            .map(
+              (i) =>
+                "<p>" +
+                (i === state.side ? "내 답안" : "상대 답안") +
+                "</p>" +
+                (row[i]
+                  ? tiles(row[i].text, row[i].colors)
+                  : "시간 초과 · 힌트 없음"),
+            )
+            .join("") +
+          "</article>",
+      )
+      .reverse()
+      .join("") +
+    "</div>"
+  );
+}
+function render(s) {
+  const same = state?.epoch === s.epoch;
+  state = s;
+  notice.textContent = "";
+  bar.textContent =
+    "방 " +
+    s.code +
+    "　·　" +
+    who(s.side) +
+    (s.ready[1 - s.side] ? "　·　상대 완료" : "");
+  if (s.phase === "waiting")
+    return show(
+      "<h2>친구를 초대하세요</h2><p>상대가 아래 코드를 입력하면 시작합니다.</p><h1>" +
+        s.code +
+        "</h1>" +
+        go("초대 링크 복사", "copyLink"),
+    );
+  if (s.phase === "setup" || s.phase === "guess") {
+    end = s.phase === "guess" ? Date.now() + s.remaining : 0;
+    if (!s.ready[s.side]) {
+      if (!same || !active) edit();
+      return;
+    }
+    active = false;
+    show(
+      '<h2>제출 완료</h2><p>상대를 기다리고 있어요.</p><div id="clock"></div>' +
+        record(),
+    );
+    return;
+  }
+  active = false;
+  end = 0;
+  const last = s.rows.at(-1),
+    win = last.map((v) => v?.colors === "ggggggggg");
+  const title = win.every(Boolean)
+    ? "두 사람 모두 정답!"
+    : win[s.side]
+      ? "승리!"
+      : win.some(Boolean)
+        ? "패배"
+        : "라운드 " + s.rows.length + " 결과";
+  show(
+    "<h2>" +
+      title +
+      "</h2>" +
+      s.answers
+        .map((a, i) => "<p>" + who(i) + " 정답　<strong>" + a + "</strong></p>")
+        .join("") +
+      (s.ready[s.side]
+        ? "<p>상대의 준비를 기다리고 있어요.</p>"
+        : go(
+            s.phase === "over" ? "다시 대결" : "다음 라운드 준비",
+            "submitTurn",
+          )) +
+      legend +
+      record(),
+  );
+}
+async function submitTurn() {
+  if (!client || busy || state.ready[state.side]) return;
+  if (active && draft.join("").length !== 9) {
+    err.textContent = "아홉 칸을 모두 채워주세요.";
+    return;
+  }
+  busy = true;
+  try {
+    await client.act(state.phase, {
+      epoch: state.epoch,
+      text: active ? draft.join("") : undefined,
+    });
+  } catch (e) {
+    notice.textContent = e.message;
+  } finally {
+    busy = false;
+  }
+}
+function tick() {
+  const el = document.querySelector("#clock");
+  if (!end || !el) return;
+  const t = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  el.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+}
+async function copyLink() {
+  const url = location.origin + location.pathname + "?room=" + state.code;
+  try {
+    await navigator.clipboard.writeText(url);
+    notice.textContent = "초대 링크를 복사했어요.";
+  } catch {
+    prompt("초대 링크", url);
+  }
+}
+const join = () => connect("join");
+Object.assign(window, {
+  join,
+  create: () => connect("create"),
+  reload: () => location.replace(location.pathname),
+  press,
+  submitTurn,
+  copyLink,
+  clearDraft() {
+    draft.fill("");
+    pos = 0;
+    draw();
+  },
+  selectSlot(i) {
+    pos = i;
+    draw();
+  },
+});
+setInterval(tick, 200);
+home();

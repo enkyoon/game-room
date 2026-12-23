@@ -1,0 +1,245 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0, #293144, transparent 65%),
+    repeating-linear-gradient(125deg, #11131c 0 2px, #12151e 2px 5px);
+  color: #faf4e7;
+  text-align: center;
+  font: 16px system-ui;
+  word-break: keep-all;
+}
+header,
+main {
+  width: min(94%, 710px);
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid #ffffff25;
+}
+b,
+small {
+  color: #edc882;
+  letter-spacing: 2px;
+}
+button {
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: #252b39;
+  color: inherit;
+  font: bold 15px system-ui;
+  padding: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover {
+  filter: brightness(1.23);
+}
+button:active {
+  transform: translateY(2px);
+}
+section,
+dialog {
+  margin: 5vh auto 20px;
+  padding: clamp(14px, 4vw, 36px);
+  background: linear-gradient(145deg, #222735, #151824);
+  border: 1px solid #bb9a6266;
+  border-radius: 16px;
+  box-shadow: 0 22px 55px #0005;
+  color: inherit;
+}
+dialog {
+  width: min(92%, 510px);
+  margin: auto;
+  color: white;
+}
+dialog::backdrop {
+  background: #080911dc;
+}
+h1 {
+  font: 800 clamp(36px, 8vw, 62px) serif;
+  letter-spacing: -3px;
+  margin: 18px 0;
+}
+p {
+  color: #c1c6d2;
+  line-height: 1.7;
+  margin: 14px auto 22px;
+}
+strong {
+  color: #efcf97;
+}
+.go {
+  background: linear-gradient(110deg, #f8dfab, #d5a963);
+  color: #251b12;
+  border: none;
+  padding: 15px;
+  width: min(100%, 340px);
+  font-size: 17px;
+  margin: 14px auto 4px;
+}
+.row,
+.keys {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin: 12px auto;
+}
+.row > * {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.88;
+  min-width: 0;
+  border-radius: 5px;
+  background: #10131c;
+  font: bold clamp(19px, 5vw, 36px) Georgia;
+  padding: 0;
+}
+.row .on {
+  border: 2px solid #efc781;
+  background: #383329;
+}
+.keys {
+  grid-template-columns: repeat(10, 1fr);
+}
+.keys button {
+  padding: 12px 0;
+  background: #f4ecde;
+  color: #1b1921;
+  font: bold clamp(18px, 4vw, 26px) Georgia;
+}
+.ops {
+  grid-template-columns: repeat(8, 1fr);
+}
+.ops button {
+  background: #bdc9dc;
+}
+.ops button:last-child {
+  font: bold 13px system-ui;
+}
+.row .g,
+i.g {
+  background: #47d6aa;
+}
+.row .y,
+i.y {
+  background: #ffd056;
+}
+.row .r,
+i.r {
+  background: #ff706c;
+}
+.row span {
+  color: #15151b;
+  box-shadow: inset 0 -4px #0002;
+}
+i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.legend {
+  font-size: 13px;
+  color: #cdd1dd;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 20px auto;
+}
+.lights {
+  display: inline-flex;
+  background: #0d0f17;
+  border: 1px solid #766647;
+  padding: 10px 16px;
+  border-radius: 40px;
+  gap: 14px;
+  margin: 12px;
+}
+.lights i {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  box-shadow:
+    0 0 16px currentColor,
+    inset 0 3px #fff5;
+}
+#clock {
+  font: bold 26px monospace;
+  color: #ffd68e;
+}
+#err {
+  min-height: 22px;
+  color: #ff9894;
+  font-size: 14px;
+}
+article {
+  border-top: 1px solid #ffffff24;
+  padding: 15px 0;
+}
+.history .row {
+  max-width: 440px;
+}
+.history span {
+  font-size: 22px;
+}
+summary {
+  cursor: pointer;
+  color: #ecd4ab;
+}
+dialog p {
+  text-align: left;
+}
+@media (max-width: 520px) {
+  section {
+    margin-top: 18px;
+  }
+  .row,
+  .keys {
+    gap: 2px;
+  }
+  .legend {
+    gap: 8px;
+    font-size: 12px;
+  }
+  header {
+    padding: 12px 0;
+  }
+  .ops button:last-child {
+    font-size: 11px;
+  }
+}
+
+a {
+  color: #edc882;
+  text-decoration: none;
+}
+input {
+  width: 160px;
+  padding: 12px;
+  background: #10131c;
+  color: white;
+  border: 1px solid #726751;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 4px;
+}
+#notice {
+  color: #ffaaaa;
+}
+#bar {
+  margin-top: 16px;
+  color: #eac785;
+}
+section {
+  margin-top: 20px;
+}

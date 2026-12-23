@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>수식 신호등</title>
+  <link rel="stylesheet" href="../css/signal.css" />
+  <body>
+    <header>
+      <a href="../index.html">◆ GAME ROOM</a>
+      <div>
+        <button onclick="rules.showModal()">게임 방법</button>
+        <button
+          onclick="
+            if (confirm('방에서 나갈까요?'))
+              location.replace(location.pathname);
+          "
+        >
+          나가기
+        </button>
+      </div>
+    </header>
+    <div id="bar"></div>
+    <div id="notice" role="alert"></div>
+    <main></main>
+    <dialog id="rules">
+      <h2>게임 방법</h2>
+      <p>
+        ① 두 사람이 각자 9칸짜리 참인 등식을 비밀로 정해요. 등호는 한 번만 쓰고
+        기호를 붙여 쓸 수 없어요. ^는 거듭제곱이에요.<br /><br />② 각자 PC에서
+        동시에 5분 안에 상대의 수식을 추측해요. 추측은 등식이 아니어도 돼요.
+        시간이 끝날 때까지 제출하지 않으면 힌트가 없어요.<br /><br />③ 위치가
+        맞는 칸부터 판정하고 남은 개수만큼 왼쪽부터 노란색을 줘요. 초과분은
+        빨간색이에요.<br /><br />④ 두 사람의 제출이 끝나면 결과를 확인해요.
+        9칸을 전부 맞히면 승리해요. 같은 라운드에 둘 다 맞히면 두 사람의 성공을
+        함께 표시해요.
+      </p>
+      <button class="go" onclick="rules.close()">닫기</button>
+    </dialog>
+    <script src="../public/vendor/peer.js"></script>
+    <script type="module" src="../js/signal.js"></script>
+  </body>
+</html>
