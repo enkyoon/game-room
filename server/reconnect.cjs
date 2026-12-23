@@ -23,10 +23,10 @@ async function test(){
  assert.equal((await once(extra,'close'))[0],4002)
  for(const w of [a,b])send(w,'ready',{round:0})
  const n=await state(b,s=>s.phase==='play'&&s.now>=s.start)
- const shot={round:n.round,seq:1,hit:true}
+ const shot={round:n.round,seq:1,hit:true,part:'body'}
  send(a,'fire',shot)
  send(a,'fire',shot)
- await state(b,s=>s.p[1].hp===80)
+ await state(b,s=>s.p[1].hp===180)
  a.terminate()
  await state(b,s=>s.pause)
  await new Promise(resolve=>setTimeout(resolve,500))
@@ -35,10 +35,10 @@ async function test(){
  assert.equal(r.i,0)
  assert.equal(r.pause,0)
  assert.ok(r.start>=n.start+450)
- assert.equal(r.p[0].ammo,11)
+ assert.equal(r.p[0].ammo,6)
  send(restored,'fire',{...shot,seq:2})
  const after=await state(b,s=>s.p[0].seq===2)
- assert.equal(after.p[1].hp,60)
+ assert.equal(after.p[1].hp,160)
  send(restored,'leave')
  console.log('capacity, duplicate rejection, socket recovery, timer and ammo ok')
 }

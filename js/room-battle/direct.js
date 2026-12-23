@@ -3,7 +3,7 @@ function directRoom(mode, suppliedCode, clay=false) {
   const drill = mode === 'drill'
   const host = mode !== 'join'
   const code = host ? String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000) : suppliedCode
-  const name = (clay?'room-clay-v1-':'room-battle-v4-') + code
+  const name = (clay?'room-clay-v1-':'room-battle-v5-') + code
   let peer, channel, tick, timer, heartbeat
   let lastPacket = Date.now()
   const room = {clay,code, phase:'wait', round:0, start:0, p:[]}
@@ -38,8 +38,8 @@ function directRoom(mode, suppliedCode, clay=false) {
   }
   function startHost() {
     clearTimeout(timer)
-    room.p.push({...stats(),name:nickname.get(),ws:{send:deliver}})
-    if(drill)room.p.push({...stats(),bot:true,ready:true})
+    room.p.push({...stats(clay),name:nickname.get(),ws:{send:deliver}})
+    if(drill)room.p.push({...stats(clay),bot:true,ready:true})
     sync(room)
     tick=setInterval(()=>{
       if(room.pause && Date.now()-room.pause>20000)return fail('일시 정지 시간이 지나 방이 종료됐습니다.')
@@ -89,7 +89,7 @@ function directRoom(mode, suppliedCode, clay=false) {
       lastPacket=Date.now()
       conn.on('data',incoming)
       if(host){
-        room.p.push({...stats(),ws:{send:raw=>{if(conn.open)conn.send(raw)}}})
+        room.p.push({...stats(clay),ws:{send:raw=>{if(conn.open)conn.send(raw)}}})
         sync(room)
       }else conn.send(JSON.stringify({type:'hello',name:nickname.get()}))
       heartbeat=setInterval(()=>{

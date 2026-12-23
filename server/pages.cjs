@@ -1,4 +1,11 @@
 const {chromium}=require('playwright')
+// Fires at the allowed pace and reloads until the round ends.
+const shootUntilEnd=p=>p.evaluate(()=>new Promise(done=>{
+ const timer=setInterval(()=>{
+   if(s.phase==='end'){clearInterval(timer);return done()}
+   act(s.p[s.i].ammo?'fire':'reload')
+ },520)
+}))
 ;(async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
  try {
@@ -18,14 +25,14 @@ const {chromium}=require('playwright')
  await p.screenshot({path:'/tmp/before.png'})
 
  await p.click('#fire')
- await p.waitForFunction(()=>warm.ammo===11&&s.p[0].shots===0&&document.querySelector('#ready').disabled)
+ await p.waitForFunction(()=>warm.ammo===6&&s.p[0].shots===0&&document.querySelector('#ready').disabled)
  await p.click('#load')
  await p.waitForFunction(()=>warm.reload>0)
- await p.waitForFunction(()=>warm.ammo===12)
+ await p.waitForFunction(()=>warm.ammo===7)
  await p.click('#fire')
  await p.evaluate(()=>window.scene='center')
  await p.click('text=연습 시작')
- await p.waitForFunction(()=>s.phase==='play'&&s.p[0].ammo===12&&s.p[0].shots===0)
+ await p.waitForFunction(()=>s.phase==='play'&&s.p[0].ammo===7&&s.p[0].shots===0)
  console.log('Warm-up without person, reload and fresh round OK')
  await p.waitForSelector('text=조준 완료')
  for(const scene of ['left','right','empty','both']){
@@ -33,12 +40,13 @@ const {chromium}=require('playwright')
    await p.waitForFunction(v=>!locked&&people===(v==='empty'?0:v==='both'?2:1),scene)
    await p.click('#fire')
    await p.waitForFunction(()=>s.p[0].shots>0)
+   await p.waitForTimeout(550)
    console.log('miss',scene)
  }
  await p.evaluate(()=>window.scene='center')
  await p.waitForSelector('text=조준 완료')
- await p.waitForFunction(()=>s.p[0].shots===4&&s.p[1].hp===100)
- for(let k=0;k<5;k++)await p.click('#fire')
+ await p.waitForFunction(()=>s.p[0].shots===4&&s.p[1].hp===200)
+ await shootUntilEnd(p)
  await p.waitForSelector('text=승리')
  await p.waitForFunction(()=>!document.querySelector('video').srcObject)
  console.log('camera drill and release OK')
@@ -46,8 +54,8 @@ const {chromium}=require('playwright')
  await p.click('text=혼자 연습')
  await p.click('button:text-is("움직이는 표적")')
  async function win(){
-   for(let i=0;i<5;i++){
-     await p.waitForFunction(()=>s.now>=s.start && locked && Math.abs(parseFloat(document.querySelector('#dummy').style.marginLeft))<10)
+   for(let i=0;i<7;i++){
+     await p.waitForFunction(()=>s.now>=s.start && locked && Math.abs(parseFloat(document.querySelector('#dummy').style.marginLeft))<8&&performance.now()>nextShot)
      await p.evaluate(()=>document.querySelector('#fire').dispatchEvent(new PointerEvent('pointerdown')))
      await p.waitForFunction(n=>s.p[0].hits===n,i+1)
    }
@@ -55,16 +63,16 @@ const {chromium}=require('playwright')
  await win()
  await p.waitForSelector('text=승리')
  await p.click('text=다시 하기')
- await p.waitForFunction(()=>s.round===2&&s.p[1].hp===100)
+ await p.waitForFunction(()=>s.round===2&&s.p[1].hp===200)
  console.log('Practice win and rematch OK')
  await p.click("text=×")
  await p.click("text=같이하기")
  await p.click("text=방 만들기")
  await p.waitForFunction(()=>/^\d{6}$/.test(document.querySelector('h2')?.innerText))
  await p.click('#fire')
- await p.waitForFunction(()=>warm.ammo===11&&s.p[0].shots===0)
+ await p.waitForFunction(()=>warm.ammo===6&&s.p[0].shots===0)
  await p.click('#load')
- await p.waitForFunction(()=>warm.ammo===12)
+ await p.waitForFunction(()=>warm.ammo===7)
  console.log('Room created and waiting shots OK')
  await p.click('text=나가기')
  }finally{await b.close()}

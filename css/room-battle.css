@@ -22,7 +22,7 @@ meter{display:block;width:20dvmax;height:18px}meter::-webkit-meter-optimum-value
 .hud div:last-child meter::-webkit-meter-optimum-value{background:#ff6099}
 #status{position:absolute;top:27%;left:50%;transform:translateX(-50%);font-size:.8em}
 #aim,#dummy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;width:32px;height:32px;box-shadow:0 0 6px black;display:grid;place-items:center;text-shadow:0 0 4px black}
-#dummy{width:18dvmin;height:18dvmin;background:#ff609944;border:5px double #ff6099}
+#dummy{width:18dvmin;height:18dvmin;background:radial-gradient(circle closest-side,#ffd75ecc 0 33%,#ff6099a6 34% 66%,#ff609940 67%);border:0;outline:2px solid #ff6099}
 #fire{width:24dvmin;height:24dvmin;border-radius:50%;outline:3px solid #baff41;outline-offset:4px}
 #gun{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:37dvmin}
 #ammo{position:absolute;bottom:3dvmin;left:50%;transform:translateX(-50%)}
@@ -37,6 +37,7 @@ meter{height:11px;width:16dvmax}
 #impact{position:absolute;top:58%;left:0;width:100%;pointer-events:none;opacity:0;text-shadow:0 2px 4px black}
 #impact.hit,#aim.target{color:#c1ff51;border-color:#c1ff51}
 #aim.target{box-shadow:0 0 0 2px #152300,0 0 14px #baff4199}
+#aim.target.head{color:#ffd75e;border-color:#ffd75e;box-shadow:0 0 0 2px #2b1d00,0 0 14px #ffd75eb3}
 #status.count{font:bold 9dvmin Arial;top:23%;padding:.1em .45em}
 #load{overflow:hidden}
 #load i{position:absolute;left:0;bottom:0;height:5px;background:#baff41;transition:width .12s linear}

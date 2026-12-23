@@ -36,9 +36,9 @@ function help(){
  panel(`<h2>게임 방법</h2><div class="rules">
  <p><b>01</b>　밝고 장애물 없는 곳에서 제자리를 지켜요.</p>
  <p><b>02</b>　방 코드로 연결하고 상대 한 명만 화면에 담으세요.</p>
- <p><b>03</b>　상대를 겨냥해 조준점이 초록색이 되면 발사하세요.</p>
- <p><b>04</b>　대결은 5회 명중 또는 3분 후 남은 체력으로 승부해요.</p>
- <p><b>05</b>　연습은 3분 안에 5회 명중하면 성공! 예비 탄약은 무제한이에요.</p></div>`+back)
+ <p><b>03</b>　조준점 색이 바뀌면 발사! 머리 30 · 몸통 20 · 팔다리 10의 피해를 줘요.</p>
+ <p><b>04</b>　탄창은 7발, 발사는 0.5초에 한 번, 재장전은 1.5초예요. 예비 탄약은 무제한!</p>
+ <p><b>05</b>　체력 200을 먼저 없애면 승리! 3분이 지나면 남은 체력으로 승부해요.</p></div>`+back)
 }
 function settings(){panel('<h2>설정</h2>'+['효과음','진동'].map((x,i)=>button(x+(localStorage[i]==='off'?' 꺼짐':' 켜짐'),`localStorage[${i}]=localStorage[${i}]==='off'?'on':'off';settings()`)).join('')+back)}
 function feedback(freq){
@@ -86,10 +86,17 @@ function connect(type,code){
  s=n;last=performance.now();render()
  if(previous?.round===n.round && n.phase==='play'){
    const before=previous.p[n.i],after=n.p[n.i]
-   if(after.hits>before.hits) showImpact(clay?'명중! +10점':'명중!',true)
+   if(after.hits>before.hits) showImpact(clay?'명중! +10점':hitLabel(partFor(previous.p[1-n.i].hp-n.p[1-n.i].hp)),true)
    else if(after.shots>before.shots) showImpact('빗나감',false)
  }
  }
+}
+const partFor=damage=>Object.keys(PARTS).find(k=>PARTS[k].damage===damage)
+// The moving practice target has rings instead of body parts.
+const partName=part=>s?.solo?{head:'중앙',body:'안쪽',limb:'바깥'}[part]:PARTS[part].name
+function hitLabel(part){
+ if(!part)return '명중!'
+ return (part==='head'&&!s?.solo?'헤드샷!':partName(part)+' 명중!')+' -'+PARTS[part].damage
 }
 function showImpact(label,hit){
  const node=$('#impact')
@@ -121,6 +128,7 @@ async function camera(){
  retry=s?.phase==='end';screenId=''
 }
 // One worker per camera session. No images are sent to the peer.
+let aimPart='limb',nextShot=0
 let vision=null,loaded=false,busy=false,visionTimer,watchdog,people=0,epoch=0
 function clearAim(){
  epoch++
@@ -144,7 +152,7 @@ function visionError(){
 }
 function startVision(){
  endVision()
- const worker=vision=new Worker(new URL('public/vision/person.js',document.baseURI))
+ const worker=vision=new Worker(new URL('public/vision/person.js?v=2',document.baseURI))
  watchdog=setTimeout(visionError,45000)
  worker.onerror=()=>{if(vision===worker)visionError()}
  worker.onmessage=({data})=>{
@@ -162,6 +170,7 @@ function startVision(){
    people=data.count
    seen=data.count===1?data.at:0
    locked=data.hit
+   aimPart=data.part
    if(s)render()
  }
 }
@@ -219,33 +228,42 @@ function disable(selector,value){
  if(node.disabled!==value)node.disabled=value
 }
 function updateAmmo(player,now,blocked=false){
- const loading=player.reload>now
- $('#ammo').classList.toggle('urgent',!loading&&player.ammo<=3)
- setText('#ammo',loading?'재장전 중':player.ammo+' / 12')
- $('#load i').style.width=loading?100*(1-(player.reload-now)/1500)+'%':'0'
- disable('#load',!!(loading||player.ammo===12||blocked))
+ const loading=player.reload>now,rule=rulesOf(clay)
+ $('#ammo').classList.toggle('urgent',!loading&&player.ammo<=rule.low)
+ setText('#ammo',loading?'재장전 중':player.ammo+' / '+rule.ammo)
+ $('#load i').style.width=loading?100*(1-(player.reload-now)/rule.reload)+'%':'0'
+ disable('#load',!!(loading||player.ammo===rule.ammo||blocked))
  disable('#fire',!!(loading||!player.ammo||blocked))
+}
+function showAim(ready){
+ $('#aim').classList.toggle('target',!!ready)
+ $('#aim').classList.toggle('head',!!ready&&aimPart==='head')
 }
 function act(type){
  if(!s||offline||document.hidden||s.pause)return
  const local=!!$('#warmup')
  if(!local&&(performance.now()-last>1200||s.now<s.start||s.phase!=='play'))return
- const me=local?warm:s.p[s.i]
- if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===12)return
+ const me=local?warm:s.p[s.i],rule=rulesOf(clay)
+ if(me.reload||type==='fire'&&!me.ammo||type==='reload'&&me.ammo===rule.ammo)return
+ if(type==='fire'&&performance.now()<nextShot)return
 
  const hit=clay?clayHit():locked&&performance.now()-seen<300
  if(clay&&hit&&type==="fire"&&!local){
    if(clayState.pending)return
    clayState.pending=true
  }
+ if(type==='fire'&&rule.gap){
+   nextShot=performance.now()+rule.gap
+   $('#fire').animate([{filter:'brightness(.45)'},{filter:'none'}],rule.gap)
+ }
  if(local){
-   if(type==='reload')me.reload=performance.now()+1500
+   if(type==='reload')me.reload=performance.now()+rule.reload
    else{
      me.ammo--
-     showImpact(hit?'명중!':me.ammo?'연습 발사':'재장전하세요',hit)
+     showImpact(hit?hitLabel(aimPart):me.ammo?'연습 발사':'재장전하세요',hit)
    }
    updateAmmo(me,performance.now())
- }else send(type,{seq:++seq,hit})
+ }else send(type,{seq:++seq,hit,part:aimPart})
  feedback(type==='fire'?170:500)
  if(type==='fire')$('#gun')?.animate([{filter:'brightness(4)',bottom:'-3dvmin'},{}],160)
 }
@@ -268,23 +286,23 @@ function render(){
  screenId=id
  if(view==='pause')panel((solo?'연습 일시 정지':'일시 정지 · 20초 내 연결 복구')+exit+'<p>'+err+'</p>'+(me.away?button('다시 연결',solo||v.srcObject?"send('back')":"camera()"):'상대 복귀 대기 중'))
  if(view==='room'||view==='check'){
-   warm ||= {ammo:12,reload:0}
+   warm ||= stats(clay)
    main.innerHTML=warmupHUD(i,view==='check')
  }else if(view!=='pause')warm=null
  if(view==='end'){
 
  stop();feedback(720)
   const trainingRound=solo||drill
- const won=clay?drill||me.hits>them.hits:trainingRound?me.hits>=5:me.hp>them.hp
+ const won=clay?drill||me.hits>them.hits:trainingRound?!them.hp:me.hp>them.hp
  const result=clay?(drill?'기록 도전 완료':won?'승리':me.hits===them.hits?'무승부':'패배'):won?'승리':trainingRound?'시간 종료':me.hp===them.hp?'무승부':'패배'
- const summary=clay?clayResult(me,them):trainingRound?`명중 목표　${me.hits} / 5회`:safe(`${myName()} ${me.hp} HP　·　${rivalName(them)} ${them.hp} HP`)
+ const summary=clay?clayResult(me,them):trainingRound?`표적 남은 체력　${them.hp} / ${RULES.battle.hp}`:safe(`${myName()} ${me.hp} HP　·　${rivalName(them)} ${them.hp} HP`)
  panel(`<div class="result"><small>${clay?'클레이 사격':trainingRound?'연습 결과':s.round+'라운드'}</small>
  <h2 class="${won?'won':''}">${result}</h2>${summary}
  <div class="scores"><div>발사<strong>${me.shots}발</strong></div><div>명중<strong>${me.hits}회</strong></div><div>명중률<strong>${Math.round(100*me.hits/(me.shots||1))}%</strong></div></div>
  ${button(trainingRound?'다시 하기':'재대결',solo?"send('ready')":'camera()','primary')}${button('로비로','leave()')}</div>`)
  }
  if(view==='play')main.innerHTML=`
- <div class="hud"><div>나 ${me.hp}<meter max=100 value=100></meter></div><div id="time"></div><div>상대<meter max=100 value=100></meter></div></div>
+ <div class="hud"><div>나 ${me.hp}<meter max=${me.hp} value=${me.hp}></meter></div><div id="time"></div><div>상대<meter max=${me.hp} value=${me.hp}></meter></div></div>
  ${solo?'<div id="dummy"></div>':''}<div id="aim">+</div><div id="status"></div><div id="impact"></div>
  ${weaponHUD}<button class="quit" aria-label="게임 나가기" onclick="leave()">×</button>`
  if(clay&&view==='play'){
@@ -297,9 +315,9 @@ function render(){
  if(view==='check'||view==='room'){
    const checking=view==='check'
    const time=performance.now()
-   if(warm.reload&&time>=warm.reload){warm.reload=0;warm.ammo=12}
+   if(warm.reload&&time>=warm.reload){warm.reload=0;warm.ammo=rulesOf(clay).ammo}
    updateAmmo(warm,time)
-   $('#aim').classList.toggle('target',!!(locked&&fresh))
+   showAim(locked&&fresh)
    setText('#warmup b',drill?'카메라 연습':me.ready?rivalName(them)+' 준비 중':!them?'상대 입장 대기 중':them.ready?rivalName(them)+' 준비 완료':them.name?them.name+' 님과 대결 준비':'대결 준비')
    if(clay){
      if(drill)setText('#warmup b','클레이 사격')
@@ -324,15 +342,17 @@ function render(){
  })
  const loading=me.reload>now
  updateAmmo(me,now,now<start)
- $('#aim').classList.toggle('target',!!(locked&&fresh))
+ showAim(locked&&fresh)
  $('#status').classList.toggle('count',now<start)
- setText('#status',now<start?Math.ceil((start-now)/1000):loading?'장전 중 · '+((me.reload-now)/1000).toFixed(1)+'초':!me.ammo?'재장전하세요':locked&&(solo||fresh)?'조준 완료':solo?'원이 중앙에 오면 발사':fresh?'상대를 조준하세요':targetMessage())
+ setText('#status',now<start?Math.ceil((start-now)/1000):loading?'장전 중 · '+((me.reload-now)/1000).toFixed(1)+'초':!me.ammo?'재장전하세요':locked&&(solo||fresh)?'조준 완료 · '+partName(aimPart)+' '+PARTS[aimPart].damage:solo?'원이 중앙에 오면 발사':fresh?'상대를 조준하세요':targetMessage())
 }
 let animationFrame
 function animate(){
  if(!s?.solo||!$('#dummy'))return
  const dx=main.clientWidth*.23*Math.sin((s.now+performance.now()-last-s.start)/660)
- $('#dummy').style.marginLeft=dx+'px';locked=Math.abs(dx)<main.clientHeight*.09;seen=performance.now()
+ $('#dummy').style.marginLeft=dx+'px';
+ const off=Math.abs(dx)/main.clientHeight
+ locked=off<.09;aimPart=off<.03?'head':off<.06?'body':'limb';seen=performance.now()
  animationFrame=requestAnimationFrame(animate)
 }
 function visibility(){

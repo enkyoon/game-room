@@ -8,8 +8,7 @@ function practice(type, data = {}) {
   }
   if (type === 'ready') {
     clearInterval(practiceClock)
-    const player = () => ({hp:100, ammo:12, shots:0, hits:0, reload:0})
-    s = {solo:true, i:0, p:[player(),player()], now, start:now+3000,
+    s = {solo:true, i:0, p:[stats(),stats()], now, start:now+3000,
          phase:'play', round:(s?.round || 0)+1, pause:0}
     locked=false
     practiceClock=setInterval(()=>practice('tick'), 60)
@@ -29,19 +28,19 @@ function practice(type, data = {}) {
   if(s.pause)return render()
   s.now=last=now
   if(me.reload && me.reload<=now){
-    me.ammo=12
+    me.ammo=RULES.battle.ammo
     me.reload=0
   }
   if(now>=s.start && now<s.start+180000 && !me.reload){
-    if(type==='reload' && me.ammo<12)me.reload=now+1500
+    if(type==='reload' && me.ammo<RULES.battle.ammo)me.reload=now+RULES.battle.reload
     if(type==='fire' && me.ammo){
       me.ammo--
       me.shots++
       if(data.hit){
         me.hits++
-        target.hp-=20
+        target.hp=Math.max(0,target.hp-damageOf(data.part))
       }
-      showImpact(data.hit?'명중!':'빗나감',data.hit)
+      showImpact(data.hit?hitLabel(data.part):'빗나감',data.hit)
     }
   }
   if(!target.hp || now>=s.start+180000){
