@@ -12,8 +12,8 @@ function tiles(s, c) {
     "</div>"
   );
 }
-function show(html) {
-  main.innerHTML = "<section>" + html + "</section>";
+function show(html, below = "") {
+  main.innerHTML = "<section>" + html + "</section>" + below;
   scrollTo(0, 0);
 }
 function go(label, fn) {
@@ -45,7 +45,8 @@ function edit() {
       btns(keys.slice(10)) +
       '<button onclick="press(\'Backspace\')">⌫</button><button onclick="clearDraft()">초기화</button></div>' +
       go(setup ? "정답 확정" : "답안 제출", "submitTurn") +
-      (setup ? "" : legend + record()),
+      (setup ? "" : legend),
+    setup ? "" : record(),
   );
   draw();
   tick();
@@ -133,29 +134,37 @@ async function connect(mode) {
     busy = false;
   }
 }
+// 두 화면 모두 왼쪽은 A(방장), 오른쪽은 B(참가자). 최신 라운드가 맨 위에 온다.
 function record() {
+  if (!state.rows.length) return "";
   return (
     "<div class=history>" +
-    state.rows
+    [0, 1]
       .map(
-        (row, k) =>
-          "<article><small>ROUND " +
-          (k + 1) +
-          "</small>" +
-          [state.side, 1 - state.side]
+        (i) =>
+          '<div class="player' +
+          (i === state.side ? " me" : "") +
+          '"><h3>' +
+          "AB"[i] +
+          " 플레이어<small>" +
+          who(i) +
+          (i === state.side ? " · 나" : "") +
+          "</small></h3><ol>" +
+          state.rows
             .map(
-              (i) =>
-                "<p>" +
-                (i === state.side ? "내 답안" : "상대 답안") +
-                "</p>" +
+              (row, k) =>
+                "<li><b>" +
+                (k + 1) +
+                "R</b>" +
                 (row[i]
                   ? tiles(row[i].text, row[i].colors)
-                  : "시간 초과 · 힌트 없음"),
+                  : "<em>시간 초과 · 힌트 없음</em>") +
+                "</li>",
             )
+            .reverse()
             .join("") +
-          "</article>",
+          "</ol></div>",
       )
-      .reverse()
       .join("") +
     "</div>"
   );
@@ -185,8 +194,8 @@ function render(s) {
     }
     active = false;
     show(
-      '<h2>제출 완료</h2><p>상대를 기다리고 있어요.</p><div id="clock"></div>' +
-        record(),
+      '<h2>제출 완료</h2><p>상대를 기다리고 있어요.</p><div id="clock"></div>',
+      record(),
     );
     return;
   }
@@ -214,8 +223,8 @@ function render(s) {
             s.phase === "over" ? "다시 대결" : "다음 라운드 준비",
             "submitTurn",
           )) +
-      legend +
-      record(),
+      legend,
+    record(),
   );
 }
 async function submitTurn() {
