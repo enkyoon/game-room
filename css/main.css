@@ -6,3 +6,5 @@
 
 .signal-art{background:radial-gradient(circle at 83% 25%,#ff706c 0 6%,transparent 6.5%),radial-gradient(circle at 83% 50%,#ffd056 0 6%,transparent 6.5%),radial-gradient(circle at 83% 75%,#47d6aa 0 6%,transparent 6.5%),linear-gradient(130deg,#19263b,#42365c)}
 .signal-art strong{color:#ffda89}
+
+.tactics-art{background:linear-gradient(135deg,#565c63,#2c3035)}.tactics-art .art-name strong{color:#fff}.tactics-grid{position:absolute;right:26px;top:14px;width:156px;height:187px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);background:#4b4468;border:6px solid #17153a}.tactics-grid i{display:grid;place-items:center;min-height:0;border:1px solid #d9d6e677}.tactics-grid b{width:70%;height:70%;border-radius:3px}.tactics-grid .king{border-radius:50%;border:3px solid #fff}.tactics-grid .red{background-color:#e6432b}.tactics-grid .blue{background-color:#1c6fd1}

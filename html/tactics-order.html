@@ -1,25 +1,54 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111a22"><title>TACTICS ORDER</title><link rel="stylesheet" href="../css/tactics-order.css"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c3035"><title>전술 명령 — TACTICS ORDER</title><link rel="stylesheet" href="../css/tactics-order.css?v=3"></head>
 <body>
-<header class="top"><div class="nav-brand"><a class="back-link" href="../index.html" aria-label="게임 선택으로 돌아가기">← 게임 선택</a><div class="brand"><span class="brand-mark">◆</span><div>TACTICS <b>ORDER</b><small>전술 명령</small></div></div></div><div id="connection" class="status"><i></i> 연결 확인 중</div></header>
+<header class="top"><a class="back-link" href="../index.html" aria-label="게임 선택으로 돌아가기">← 게임 선택</a><div class="brand">전술 명령 <small>TACTICS ORDER</small></div><div id="connection" class="status"><i></i> 연결 확인 중</div></header>
 <main>
 <section id="home" class="home">
-  <div class="intro"><div class="eyebrow">2인 온라인 전략 대전</div><h1>움직이기 전에,<br><em>전략을 설계하라.</em></h1><p>이동 명령을 미리 정하고 상대의 지휘관을 포획하거나 중앙 거점을 점령하세요.</p><div class="hero-board" aria-hidden="true" id="hero"></div></div>
-  <div class="join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><label for="name">닉네임</label><input id="name" placeholder="이름을 입력하세요" maxlength="16" autocomplete="nickname"><button id="create" class="primary" disabled>새 대전방 만들기 <span>→</span></button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가 <span>→</span></button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다. 방장이 페이지를 닫으면 대전이 종료됩니다.</p></div>
+  <div class="intro">
+    <h1>전술 명령</h1>
+    <p>동물 카드의 순서를 먼저 정하고, 그 순서대로 말을 움직이는 2인 대전입니다. 상대의 큰 말을 잡거나, 내 큰 말을 상대 큰 말의 시작 칸까지 보내면 이깁니다.</p>
+    <div class="hero" aria-hidden="true"><div id="hero" class="board"></div><div id="heroCards" class="hero-cards"></div></div>
+  </div>
+  <div class="panel join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><label for="name">닉네임</label><input id="name" placeholder="이름을 입력하세요" maxlength="16" autocomplete="nickname"><button id="create" class="primary" disabled>새 대전방 만들기</button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가</button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다. 방장이 페이지를 닫으면 대전이 종료됩니다.</p></div>
 </section>
 <section id="arena" hidden>
-  <div class="room-bar"><div><div class="eyebrow">대전방</div><strong id="roomCode"></strong> <button id="copy" class="mini">코드 복사</button></div><button id="leave" class="mini">나가기</button></div>
-  <div id="waiting" class="panel waiting" hidden><span class="spinner"></span><h2>상대방을 기다리는 중</h2><p>친구에게 방 코드를 알려주세요. 같은 주소에서 입장할 수 있습니다.</p><button id="invite" class="primary">초대 링크 복사</button></div>
+  <div class="room-bar"><div><span class="room-label">방 코드</span> <strong id="roomCode"></strong> <button id="copy" class="mini">코드 복사</button></div><button id="leave" class="mini">나가기</button></div>
+  <div id="waiting" class="panel waiting" hidden><span class="spinner"></span><h2>상대방을 기다리는 중</h2><p>친구에게 방 코드나 초대 링크를 보내주세요.</p><button id="invite" class="primary">초대 링크 복사</button></div>
   <div id="match" hidden>
-    <div id="players" class="players"></div>
     <div class="layout">
-       <section class="board-panel"><div class="board-header"><div><span class="eyebrow">작전 지도</span><h2 id="turnTitle">카드 편성</h2></div><div id="clock" class="clock">--:--</div></div><div id="board" class="board" aria-label="7×7 게임판"></div><div class="legend"><span><i class="dot blue"></i> 청군</span><span><i class="dot coral"></i> 홍군</span><span><i class="target"></i> 중앙 거점</span><span class="legend-last">◆ 지휘관</span></div></section>
-       <aside class="sidebar"><section class="panel orders"><div class="section-head"><div><div class="eyebrow">명령 카드</div><h2 id="orderTitle">작전 편성</h2></div><span id="queueCount" class="count"></span></div><p id="instruction"></p><div id="queue" class="queue"></div><div id="catalog" class="catalog"></div><button id="confirm" class="primary" hidden>명령 순서 확정</button><button id="pass" class="secondary" hidden>이동 없이 턴 종료</button><div id="enemyQueue" class="enemy-queue"></div></section>
-       <section class="panel logs"><h3>전투 기록</h3><div id="logs"></div></section></aside>
+      <section class="table" aria-label="게임판과 카드">
+        <div id="foeBar" class="player red"></div>
+        <div class="mat">
+          <div id="foeCards" class="strip red" role="group" aria-label="상대 카드"></div>
+          <div id="board" class="board" role="group" aria-label="가로 5칸 세로 6칸 게임판"></div>
+          <div id="myCards" class="strip blue" role="group" aria-label="내 카드"></div>
+        </div>
+        <div id="meBar" class="player blue"></div>
+      </section>
+      <aside class="sidebar">
+        <section id="result" class="panel result" hidden></section>
+        <section class="panel orders">
+          <div class="section-head"><h2 id="turnTitle">카드 배치</h2><div id="clock" class="clock">--</div></div>
+          <p id="instruction" aria-live="polite"></p>
+          <h3 id="catalogTitle">동물별 이동</h3>
+          <div id="catalog" class="catalog"></div>
+          <button id="confirm" class="primary" hidden>카드 순서 확정</button>
+          <button id="pass" class="secondary" hidden>움직일 말이 없음 · 차례 넘기기</button>
+        </section>
+        <section class="panel logs"><h3>진행 기록</h3><div id="logs"></div></section>
+      </aside>
     </div>
-    <section id="result" class="result" hidden></section>
-    <details class="rules"><summary>플레이 규칙</summary><p>서로 다른 명령 카드 3장을 순서대로 예약합니다. 매 턴 첫 번째 카드를 사용해 아군 말 하나를 이동합니다. 상대 말에 도착하면 포획합니다. 카드가 모두 소진되면 다음 자신의 차례에 다시 편성합니다. 상대 지휘관 포획 또는 중앙 거점을 자신의 턴 3번 연속 마치면 승리합니다. 초기 편성에는 시간 제한이 없고, 경기 중 재편성 및 이동 시간은 각각 60초입니다. 100턴에 종료되면 남은 말 수와 거점 점수로 판정합니다.</p></details>
   </div>
 </section>
+<details class="rules"><summary>게임 규칙</summary><ul>
+  <li>가로 5칸, 세로 6칸 판에서 각자 큰 말 1개와 작은 말 3개로 시작합니다. 내 말은 항상 아래쪽 파란색입니다.</li>
+  <li>선공은 무작위로 정합니다. 첫 배치에서 선공은 카드 5장을 모두, 후공은 5장 중 4장만 골라 쓸 순서대로 놓습니다.</li>
+  <li>두 사람의 첫 카드가 공개되면 선공부터 번갈아 움직입니다. 공개된 카드의 이동 방법으로 내 말 하나를 옮기고, 다음 카드를 공개합니다.</li>
+  <li>카드의 회색 칸이 갈 수 있는 자리입니다. 사이에 있는 말은 뛰어넘을 수 있고, 내 말이 있는 칸으로는 갈 수 없습니다.</li>
+  <li>상대 말이 있는 칸으로 가면 그 말을 잡습니다.</li>
+  <li>마지막 카드를 쓰면 상대 차례가 되기 전에 바로 카드 5장을 다시 놓고 첫 장을 공개합니다. 이때부터는 두 사람 모두 5장을 씁니다.</li>
+  <li>상대의 큰 말을 잡거나, 내 큰 말이 상대 큰 말의 시작 칸에 도착하면 이깁니다.</li>
+  <li>제한 시간은 90초입니다. 시간 안에 움직이지 못하면 상대가 그 카드로 내 말을 원하는 곳에 옮깁니다. 재배치 시간이 지나면 카드가 자동으로 놓입니다.</li>
+</ul></details>
 <div id="toast" role="alert" hidden></div>
-</main><footer>TACTICS ORDER <span>·</span> 실시간 전술 보드게임</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=2"></script></body></html>
+</main><footer>GAME ROOM · 전술 명령</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=3"></script></body></html>

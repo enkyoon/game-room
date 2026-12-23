@@ -1,13 +1,20 @@
-import {createRoom,joinRoom,applyAction,checkTime,view,cards} from './tactics-engine.mjs';
-export const PEER_PREFIX='game-room-tactics-v1-';
-const PROTOCOL=1, TIMEOUT=20000;
+import {createRoom,joinRoom,applyAction,checkTime,view,cards,CELLS,FULL_CARDS} from './tactics-engine.mjs';
+export const PEER_PREFIX='game-room-tactics-v2-';
+const PROTOCOL=2, TIMEOUT=20000;
 const message=(type,fields={})=>({v:PROTOCOL,type,...fields});
 function errorMessage(err){if(err?.type==='peer-unavailable')return '해당 방을 찾을 수 없습니다. 방 코드와 방장의 연결 상태를 확인하세요.';if(err?.type==='unavailable-id')return '방 코드가 이미 사용 중입니다.';return '연결 서비스에 접속할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';}
 function randomCode(){return String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);}
 function waitOpen(peer){
  return new Promise((resolve,reject)=>{let done=false;const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);peer.off?.('open',open);peer.off?.('error',fail);if(err)reject(err);else resolve();};const open=()=>finish();const fail=e=>finish(e);const timer=setTimeout(()=>finish(new Error('연결 시간 초과')),TIMEOUT);peer.on('open',open);peer.on('error',fail);if(peer.open)finish();});
 }
-function validSnapshot(s,code){return s&&s.code===code&&s.side===1&&['setup','plan','play','over'].includes(s.phase)&&Array.isArray(s.players)&&s.players.length===2&&s.players.every(p=>typeof p.name==='string'&&Array.isArray(p.queue)&&p.queue.length<=3&&p.queue.every(c=>c===null||Object.hasOwn(cards,c)))&&Array.isArray(s.board)&&s.board.length<=10&&s.board.every(p=>[0,1].includes(p.side)&&Number.isInteger(p.pos)&&p.pos>=0&&p.pos<49&&typeof p.id==='string'&&['king','soldier'].includes(p.kind))&&Array.isArray(s.hold)&&Array.isArray(s.log)&&Array.isArray(s.rematch)&&Number.isInteger(s.turn)&&Number.isInteger(s.turns);}
+const isCell=n=>Number.isInteger(n)&&n>=0&&n<CELLS;
+const isSide=n=>n===0||n===1;
+function validSnapshot(s,code){
+ return s&&s.code===code&&s.side===1&&['setup','plan','play','penalty','over'].includes(s.phase)&&isSide(s.first)&&isSide(s.turn)&&Number.isInteger(s.turns)
+  &&Array.isArray(s.players)&&s.players.length===2&&s.players.every(p=>p&&typeof p.name==='string'&&Number.isInteger(p.need)&&p.need>0&&p.need<=FULL_CARDS&&Number.isInteger(p.used)&&Array.isArray(p.plan)&&p.plan.length<=FULL_CARDS&&p.plan.every(c=>c===null||Object.hasOwn(cards,c)))
+  &&Array.isArray(s.board)&&s.board.length<=8&&s.board.every(p=>p&&isSide(p.side)&&isCell(p.pos)&&typeof p.id==='string'&&['king','pawn'].includes(p.kind))
+  &&(s.last===null||s.last&&isCell(s.last.from)&&isCell(s.last.to))&&Array.isArray(s.log)&&Array.isArray(s.rematch);
+}
 export async function connectTactics({mode,name,code,PeerClass=globalThis.Peer,onState=()=>{},onDisconnect=()=>{},onStatus=()=>{}}){
  if(typeof PeerClass!=='function')throw new Error('PeerJS를 불러올 수 없습니다. 페이지를 새로고침하세요.');
  if(!['create','join'].includes(mode))throw new Error('잘못된 입장 방식입니다.');
