@@ -12,7 +12,7 @@ function bestClay(){
 }
 function clayResult(me,them){
  const score=me.hits*10
- if(!drill)return '나 '+score+'점　·　상대 '+them.hits*10+'점'
+ if(!drill)return safe(myName()+' '+score+'점　·　'+rivalName(them)+' '+them.hits*10+'점')
  const best=Math.max(score,bestClay())
  try{localStorage.clayBest=best}catch{}
  return '내 점수 '+score+'점　·　최고 기록 '+best+'점'
@@ -108,8 +108,8 @@ function drawClay(){
 }
 function clayHud(me,them,now,start){
  const seconds=Math.max(0,Math.min(60,Math.ceil((start+60000-now)/1000)))
- setText('#myScore','나 '+me.hits*10+'점')
- setText('#rivalScore',drill?'최고 '+bestClay()+'점':'상대 '+them.hits*10+'점')
+ setText('#myScore',myName()+' '+me.hits*10+'점')
+ setText('#rivalScore',drill?'최고 '+bestClay()+'점':rivalName(them)+' '+them.hits*10+'점')
  setText('#time',seconds===60?'01:00':'00:'+String(seconds).padStart(2,'0'))
  $('#time').classList.toggle('urgent',seconds<=10)
  updateAmmo(me,now,now<start)

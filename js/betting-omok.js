@@ -10,10 +10,10 @@ function status(text,ok=true){$('connection').classList.toggle('off',!ok);$('con
 function notice(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4000);}
 function homeButtons(v){$('create').disabled=v;$('join').disabled=v;}
 function home(){const prev=session;session=null;prev?.close();state=null;selected=[];draft=[0,0,0];key='';$('home').hidden=false;$('arena').hidden=true;homeButtons(!window.Peer);status('연결 준비');}
-try{$('name').value=localStorage.getItem('omok-name')||'';}catch{}
+nickname.require();
 const codeParam=new URLSearchParams(location.search).get('room');if(codeParam)$('code').value=codeParam;
-async function enter(mode){if(busy||session)return;const name=$('name').value.trim(),code=$('code').value.trim();if(!name)return notice('닉네임을 입력하세요.');if(mode==='join'&&!/^\d{6}$/.test(code))return notice('6자리 방 코드를 입력하세요.');busy=true;homeButtons(true);$('error').hidden=true;status('방 연결 중');
- try{session=await connectOmok({mode,name,code,onState:accept,onStatus:s=>status(s==='connected'?'상대 연결됨':'상대 대기 중'),onDisconnect:msg=>{home();status('연결 종료',false);notice(msg);}});try{localStorage.setItem('omok-name',name);}catch{}accept(session.getState());}
+async function enter(mode){if(busy||session)return;const name=nickname.get()||'플레이어',code=$('code').value.trim();if(mode==='join'&&!/^\d{6}$/.test(code))return notice('6자리 방 코드를 입력하세요.');busy=true;homeButtons(true);$('error').hidden=true;status('방 연결 중');
+ try{session=await connectOmok({mode,name,code,onState:accept,onStatus:s=>status(s==='connected'?'상대 연결됨':'상대 대기 중'),onDisconnect:msg=>{home();status('연결 종료',false);notice(msg);}});accept(session.getState());}
  catch(e){home();status('연결 실패',false);$('error').textContent=e.message;$('error').hidden=false;}
  finally{busy=false;if(!session)homeButtons(!window.Peer);}
 }

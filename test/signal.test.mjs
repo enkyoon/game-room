@@ -96,11 +96,13 @@ test("5분 만료 및 미제출 힌트 없음", () => {
 });
 test("두 피어 비밀 유지, 동시 판정, 재대결", async () => {
   const open = (mode, code) =>
-    connectSignal({ PeerClass: FakePeer, mode, name: "player", code });
+    connectSignal({ PeerClass: FakePeer, mode, name: mode, code });
   const h = await open("create");
   try {
     const g = await open("join", h.code);
     await assert.rejects(open("join", h.code));
+    assert.deepEqual(h.getState().names, ["create", "join"]);
+    assert.deepEqual(g.getState().names, ["create", "join"]);
     await h.act("setup", { epoch: 1, text: a });
     assert.ok(!JSON.stringify(g.getState()).includes(a));
     await g.act("setup", { epoch: 1, text: b });

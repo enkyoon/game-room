@@ -1,3 +1,4 @@
+const cleanName=v=>typeof v==='string'?v.trim().slice(0,12):''
 const stats=()=>({hp:100,ammo:12,shots:0,hits:0,reload:0,seq:0,ready:false})
 function sync(r){
  const now=Date.now()
@@ -40,4 +41,4 @@ function applyInput(r,p,m){
  }
  sync(r)
 }
-if(typeof module!=='undefined')module.exports={stats,sync,check,applyInput}
+if(typeof module!=='undefined')module.exports={cleanName,stats,sync,check,applyInput}

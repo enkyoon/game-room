@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c3035"><title>전술 명령 — TACTICS ORDER</title><link rel="stylesheet" href="../css/tactics-order.css?v=3"></head>
 <body>
+<script src="../js/nickname.js"></script>
 <header class="top"><a class="back-link" href="../index.html" aria-label="게임 선택으로 돌아가기">← 게임 선택</a><div class="brand">전술 명령 <small>TACTICS ORDER</small></div><div id="connection" class="status"><i></i> 연결 확인 중</div></header>
 <main>
 <section id="home" class="home">
@@ -9,7 +10,7 @@
     <p>동물 카드의 순서를 먼저 정하고, 그 순서대로 말을 움직이는 2인 대전입니다. 상대의 큰 말을 잡거나, 내 큰 말을 상대 큰 말의 시작 칸까지 보내면 이깁니다.</p>
     <div class="hero" aria-hidden="true"><div id="hero" class="board"></div><div id="heroCards" class="hero-cards"></div></div>
   </div>
-  <div class="panel join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><label for="name">닉네임</label><input id="name" placeholder="이름을 입력하세요" maxlength="16" autocomplete="nickname"><button id="create" class="primary" disabled>새 대전방 만들기</button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가</button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다. 방장이 페이지를 닫으면 대전이 종료됩니다.</p></div>
+  <div class="panel join-panel"><h2>대전 시작</h2><p id="serverMessage" class="server-message" hidden></p><button id="create" class="primary" disabled>새 대전방 만들기</button><div class="or"><span></span> 또는 <span></span></div><label for="room">방 코드</label><input id="room" placeholder="6자리 코드" maxlength="6" inputmode="numeric"><button id="join" class="secondary" disabled>대전방 참가</button><p class="note">회원가입 없이 친구와 플레이할 수 있습니다. 방장이 페이지를 닫으면 대전이 종료됩니다.</p></div>
 </section>
 <section id="arena" hidden>
   <div class="room-bar"><div><span class="room-label">방 코드</span> <strong id="roomCode"></strong> <button id="copy" class="mini">코드 복사</button></div><button id="leave" class="mini">나가기</button></div>
@@ -51,4 +52,4 @@
   <li>제한 시간은 90초입니다. 시간 안에 움직이지 못하면 상대가 그 카드로 내 말을 원하는 곳에 옮깁니다. 재배치 시간이 지나면 카드가 자동으로 놓입니다.</li>
 </ul></details>
 <div id="toast" role="alert" hidden></div>
-</main><footer>GAME ROOM · 전술 명령</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=3"></script></body></html>
+</main><footer>GAME ROOM · 전술 명령</footer><script src="../public/vendor/peer.js"></script><script type="module" src="../js/tactics-order.js?v=4"></script></body></html>

@@ -207,7 +207,14 @@ i {
   margin: 0 0 16px;
   font-size: 18px;
 }
+.player h3 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .player h3 small {
+  flex-shrink: 0;
+  margin-left: 12px;
   font-size: 13px;
   letter-spacing: 0;
 }
@@ -238,6 +245,10 @@ i {
 .player .row {
   width: 100%;
   margin: 0;
+}
+/* 상대 기록은 채도를 20% 낮춰 내 기록이 먼저 보이게 한다 */
+.player:not(.me) .row {
+  filter: saturate(80%);
 }
 .player .row span {
   aspect-ratio: 1;

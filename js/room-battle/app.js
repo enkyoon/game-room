@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s),main=$('main'),v=$('video'),c=$('canvas'),ctx=c.getContext('2d',{willReadFrequently:true})
 
 let drill=false,retry=false,socket,s,screenId='',seq=0,seen=0,locked=false,err='',last=0,offline=false,audio
+const myName=()=>nickname.get()||'나',rivalName=p=>p?.name||'상대'
+const safe=t=>t.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';')
 const button=(text,action,style='')=>`<button class="${style}" onclick="${action}">${text}</button>`
 const exit=button('× 나가기','leave()','exit')
 function panel(html){main.innerHTML='<section class="panel">'+html+'</section>'}
@@ -60,7 +62,7 @@ function connect(type,code){
  let w
  try{w=socket=direct?directRoom(type,code,clay):new WebSocket(location.origin.replace(/^http/,'ws'))}
  catch{return leave('연결을 시작할 수 없습니다. Chrome에서 다시 열어주세요.')}
- w.onopen=()=>send(type,{code,key:s?.key})
+ w.onopen=()=>send(type,{code,key:s?.key,name:nickname.get()})
  w.onclose=e=>{
  if(socket!==w)return
  if(direct)return leave(e.reason)
@@ -275,7 +277,7 @@ function render(){
   const trainingRound=solo||drill
  const won=clay?drill||me.hits>them.hits:trainingRound?me.hits>=5:me.hp>them.hp
  const result=clay?(drill?'기록 도전 완료':won?'승리':me.hits===them.hits?'무승부':'패배'):won?'승리':trainingRound?'시간 종료':me.hp===them.hp?'무승부':'패배'
- const summary=clay?clayResult(me,them):trainingRound?`명중 목표　${me.hits} / 5회`:`내 체력 ${me.hp}　·　상대 체력 ${them.hp}`
+ const summary=clay?clayResult(me,them):trainingRound?`명중 목표　${me.hits} / 5회`:safe(`${myName()} ${me.hp} HP　·　${rivalName(them)} ${them.hp} HP`)
  panel(`<div class="result"><small>${clay?'클레이 사격':trainingRound?'연습 결과':s.round+'라운드'}</small>
  <h2 class="${won?'won':''}">${result}</h2>${summary}
  <div class="scores"><div>발사<strong>${me.shots}발</strong></div><div>명중<strong>${me.hits}회</strong></div><div>명중률<strong>${Math.round(100*me.hits/(me.shots||1))}%</strong></div></div>
@@ -298,7 +300,7 @@ function render(){
    if(warm.reload&&time>=warm.reload){warm.reload=0;warm.ammo=12}
    updateAmmo(warm,time)
    $('#aim').classList.toggle('target',!!(locked&&fresh))
-   setText('#warmup b',drill?'카메라 연습':me.ready?'상대가 준비 중입니다':!them?'상대 입장 대기 중':them.ready?'상대 준비 완료':'대결 준비')
+   setText('#warmup b',drill?'카메라 연습':me.ready?rivalName(them)+' 준비 중':!them?'상대 입장 대기 중':them.ready?rivalName(them)+' 준비 완료':them.name?them.name+' 님과 대결 준비':'대결 준비')
    if(clay){
      if(drill)setText('#warmup b','클레이 사격')
      setText('#warmup span',err||(!checking?'카메라를 켜고 준비하세요':motionBasis?'휴대폰을 움직여 조준하세요':'화면을 드래그해 조준하세요'))
@@ -316,7 +318,7 @@ function render(){
  const meters=document.querySelectorAll('meter')
  ;[me,them].forEach((x,j)=>{
    const bar=meters[j],label=bar.parentNode.firstChild
-   const text=(j?(solo||drill?'표적 ':'상대 '):'나 ')+x.hp+' HP'
+   const text=(j?(solo||drill?'표적':rivalName(x)):myName())+' '+x.hp+' HP'
    if(bar.value!==x.hp)bar.value=x.hp
    if(label.nodeValue!==text)label.nodeValue=text
  })

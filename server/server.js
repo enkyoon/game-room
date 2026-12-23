@@ -16,7 +16,7 @@ const server=require('http').createServer((req,res)=>{
  createReadStream(__dirname+'/../'+rel).on('error',()=>res.writeHead(404).end()).pipe(res)
 })
 const rooms=new Map(), wss=new WebSocketServer({server,maxPayload:1024})
-const {stats,sync,applyInput,check}=require('../js/room-battle/match.js')
+const {cleanName,stats,sync,applyInput,check}=require('../js/room-battle/match.js')
 function drop(r){
  rooms.delete(r.code)
  for(const p of r.p)p.ws?.close(4000,'closed')
@@ -47,7 +47,7 @@ wss.on('connection',ws=>{
  }
  if(t!=='join'||r.p.length>=2)return ws.close(4002,'full')
  }
- p={...stats(),ws,key:randomUUID()}
+ p={...stats(),name:cleanName(m.name),ws,key:randomUUID()}
  r.p.push(p)
  if(r.solo)r.p.push({...stats(),bot:true,ready:true})
  return sync(r)

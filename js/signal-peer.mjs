@@ -48,6 +48,9 @@ function validSnapshot(s, code) {
   return (
     s?.code === code &&
     s.side === 1 &&
+    Array.isArray(s.names) &&
+    s.names.length === 2 &&
+    s.names.every((n) => typeof n === "string" && n.length <= 12) &&
     ["setup", "guess", "result", "over"].includes(s.phase) &&
     Array.isArray(s.rows) &&
     s.rows.every(

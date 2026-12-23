@@ -60,9 +60,11 @@ export function valid(s) {
 
 export const allowed = (s) =>
   typeof s === "string" && s.length === 9 && /^[0-9+×÷=^-]+$/.test(s);
-export const createRoom = (code) => ({
+const playerName = (v) =>
+  String(v ?? "").trim().slice(0, 12) || "플레이어";
+export const createRoom = (code, name) => ({
   code,
-  players: [0],
+  players: [playerName(name)],
   phase: "waiting",
   rows: [],
   answers: [],
@@ -70,9 +72,9 @@ export const createRoom = (code) => ({
   deadline: 0,
   epoch: 0,
 });
-export function joinRoom(g) {
+export function joinRoom(g, name) {
   if (g.players.length !== 1) throw Error("이미 찬 방입니다.");
-  g.players.push(1);
+  g.players.push(playerName(name));
   next(g, "setup");
 }
 function next(g, phase, now = Date.now()) {
@@ -122,6 +124,7 @@ export function view(g, side) {
   return {
     side,
     code: g.code,
+    names: g.players.slice(),
     phase: g.phase,
     epoch: g.epoch,
     ready: g.pending.map(Boolean),

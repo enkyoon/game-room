@@ -3,6 +3,12 @@ const main = document.querySelector("main"),
   keys = "0123456789+-×÷=^",
   legend =
     "<div class=legend><div><i class=r></i>없음·초과</div><div><i class=y></i>위치 다름</div><div><i class=g></i>정확히 일치</div></div>";
+const esc = (v) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (m) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m],
+  );
 function tiles(s, c) {
   return (
     "<div class=row>" +
@@ -30,7 +36,7 @@ function edit() {
       .join("");
   show(
     "<small>" +
-      who(state.side) +
+      esc(state.names[state.side]) +
       "　 /　" +
       (setup ? "정답 설정" : "ROUND " + (state.rows.length + 1)) +
       "</small><h2>" +
@@ -118,7 +124,7 @@ async function connect(mode) {
   try {
     client = await connectSignal({
       mode,
-      name: "player",
+      name: nickname.get() || "플레이어",
       code: document.querySelector("#code").value.trim(),
       onState: render,
       onDisconnect: (reason) => {
@@ -134,7 +140,7 @@ async function connect(mode) {
     busy = false;
   }
 }
-// 두 화면 모두 왼쪽은 A(방장), 오른쪽은 B(참가자). 최신 라운드가 맨 위에 온다.
+// 두 화면 모두 왼쪽은 방장, 오른쪽은 참가자. 최신 라운드가 맨 위에 온다.
 function record() {
   if (!state.rows.length) return "";
   return (
@@ -144,9 +150,9 @@ function record() {
         (i) =>
           '<div class="player' +
           (i === state.side ? " me" : "") +
-          '"><h3>' +
-          "AB"[i] +
-          " 플레이어<small>" +
+          '"><h3><span>' +
+          esc(state.names[i]) +
+          "</span><small>" +
           who(i) +
           (i === state.side ? " · 나" : "") +
           "</small></h3><ol>" +
@@ -177,7 +183,7 @@ function render(s) {
     "방 " +
     s.code +
     "　·　" +
-    who(s.side) +
+    s.names.join(" vs ") +
     (s.ready[1 - s.side] ? "　·　상대 완료" : "");
   if (s.phase === "waiting")
     return show(
@@ -215,7 +221,7 @@ function render(s) {
       title +
       "</h2>" +
       s.answers
-        .map((a, i) => "<p>" + who(i) + " 정답　<strong>" + a + "</strong></p>")
+        .map((a, i) => "<p>" + esc(s.names[i]) + " 정답　<strong>" + a + "</strong></p>")
         .join("") +
       (s.ready[s.side]
         ? "<p>상대의 준비를 기다리고 있어요.</p>"
@@ -279,4 +285,5 @@ Object.assign(window, {
   },
 });
 setInterval(tick, 200);
+nickname.require();
 home();

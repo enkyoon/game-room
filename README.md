@@ -110,6 +110,10 @@ PeerJS 테스트는 가상 데이터 채널로 방 생성·참가·비공개 카
 기존 게임은 html/room-battle.html, js/room-battle/, css/room-battle.css, img/room-battle/를 사용하며, MediaPipe 및 PeerJS 런타임은 public/vision, public/vendor에 그대로 유지합니다. GitHub Pages에서 기존 PeerJS 모드로 이용할 수 있습니다. 기존 선택형 WebSocket 서버는 npm --prefix server ci 및 npm --prefix server start로 별도 실행할 수 있습니다(기본 8080). 상세 게임 안내는 docs/README.md 참조.
 저장소 이름을 game-room으로 변경하면 Pages 주소도 새 이름 기준으로 확인하세요.
 
+## 닉네임
+
+닉네임은 게임 선택 화면(index.html)에서 한 번만 정하고 모든 게임에서 함께 씁니다. 브라우저에 저장되며 오른쪽 위 버튼으로 바꿀 수 있습니다. 초대 링크로 게임에 바로 들어왔는데 닉네임이 없으면 메인에서 정한 뒤 그 방으로 돌아갑니다. 한 PC에서 창 두 개로 시험할 때는 창마다 다른 닉네임을 정할 수 있습니다.
+
 ## 배팅 오목
 
 15×15 게임판, 한 줄로 나란한 세 칸(가로·세로·대각선), 12P 신규 지급과 최대 4P 이월, 세 칸 동시 배치, B 동점은 선택자/A·C 동점은 반대편. 5개 이상 연속 승리, 동시 오목/45라운드/선택 불가 시 무승부입니다. 게임 내 가상 포인트로만 경쟁하며 현금 기능 없음. 상세 기획은 docs/betting-omok.md를 참고하세요.

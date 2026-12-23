@@ -7,7 +7,7 @@ const CROWN='<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="
 let state=null,session=null,selected=null,draft=[],busy=false,lastPlan='',toastTimer,clockOffset=0;
 
 const urlCode=new URLSearchParams(location.search).get('room');if(urlCode)$('room').value=urlCode;
-try{$('name').value=localStorage.getItem('tactics-name')||'';}catch{}
+nickname.require();
 function notice(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000);}
 function status(label,ok=true){$('connection').classList.toggle('off',!ok);$('connection').innerHTML='<i></i> '+esc(label);}
 function homeButtons(disabled){$('create').disabled=disabled;$('join').disabled=disabled;}
@@ -15,12 +15,11 @@ function showHome(){const current=session;session=null;current?.close();state=nu
 
 async function enter(mode){
   if(busy||session)return;
-  const name=$('name').value.trim();if(!name)return notice('닉네임을 입력하세요.');
+  const name=nickname.get()||'플레이어';
   const code=$('room').value.trim();if(mode==='join'&&!/^\d{6}$/.test(code))return notice('6자리 방 코드를 입력하세요.');
   busy=true;homeButtons(true);status('방 연결 중');$('serverMessage').hidden=true;
   try{
     session=await connectTactics({mode,name,code,onState:accept,onStatus:s=>status(s==='connected'?'상대 연결됨':'상대 대기 중'),onDisconnect:msg=>{showHome();status('연결 종료',false);notice(msg);}});
-    try{localStorage.setItem('tactics-name',name);}catch{}
     accept(session.getState());
   }catch(e){showHome();status('연결 실패',false);$('serverMessage').textContent=e.message;$('serverMessage').hidden=false;}
   finally{busy=false;if(!session)homeButtons(!window.Peer);}
